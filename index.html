@@ -104,8 +104,6 @@
     <button class="btn" id="nest" disabled title="Rozloží diely na podložky (skutočný tvar, 4 otočenia)"><i>3</i>Rozložiť na podložky</button>
     <span class="arrow">→</span>
     <button class="btn" id="save" disabled><i>4</i>Stiahnuť STL</button>
-    <button class="btn" id="toPrusa" disabled title="Uloží STL a otvorí ho v PrusaSliceri (funguje, keď je nástroj spustený cez spustit.bat)">Otvoriť v PrusaSliceri</button>
-    <select id="bedSel" hidden title="Ktorá podložka sa má otvoriť"></select>
     <button class="btn" id="plexiDxf" disabled title="Obrys plexi 1:1 v mm na rezanie (vrátane vôle)">Plexi DXF</button>
   </div>
   <div class="row view">
@@ -254,7 +252,6 @@ const pickMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: fal
 const model = new THREE.Group(), plexis = new THREE.Group(), boards = new THREE.Group(); // plexi a panel sa neexportujú
 scene.add(model, plexis, boards);
 let src = null, grid = null, meshes = [], labels = [], hot = -1, fileName = 'model', plexiOutlines = [], objects = [];
-let helper = false; // beží lokálny pomocník (server.mjs)?
 let layout = null; // rozloženie na podložky: { bedX, bedY, gap, beds: [{ spool, items }] }
 
 new ResizeObserver(() => {
@@ -897,8 +894,6 @@ function showLayout(on) {
 
   plexis.visible = boards.visible = !on && $('showPlexi').checked;
   $('viewLogo').hidden = !on;
-  $('bedSel').hidden = !on;
-  if (on && layout) $('bedSel').innerHTML = layout.beds.map((_, b) => `<option value="${b}">Podložka ${b + 1}</option>`).join('');
   $('nest').innerHTML = '<i>3</i>' + (on ? 'Rozložiť znova' : 'Rozložiť na podložky'); // badge s číslom kroku ostáva
   if (grid) grid.visible = !on;
   if (!on || !layout) {
@@ -1016,8 +1011,6 @@ function updateSteps() {
   $('save').disabled = !ready;
   $('save').title = isDirty && src ? 'Parametre sa zmenili – najprv klikni Vygenerovať model' : '';
   $('plexiDxf').disabled = !ready || !plexiOutlines.some(pl => pl.length);
-  $('toPrusa').disabled = !ready || !helper;
-  if (!helper) $('toPrusa').title = 'Otváranie v PrusaSliceri funguje, keď nástroj spustíš cez spustit.bat';
   $('openBtn').classList.toggle('primary', !raw);
   $('regen').classList.toggle('primary', !!raw && !ready);
   $('nest').classList.toggle('primary', ready && !layout);
@@ -1303,27 +1296,6 @@ $('save').onclick = () => {
   else download(stlOfModel(p), stlName(p, -1), 'model/stl');
 };
 
-// PrusaSlicer nemá viac podložiek, otvára sa vždy jedna vybraná
-$('toPrusa').onclick = async () => {
-  const p = params(), b = layoutOn && layout ? +$('bedSel').value : -1;
-  const name = stlName(p, b);
-  try {
-    const r = await fetch('/open', { method: 'POST', headers: { 'x-name': encodeURIComponent(name) }, body: b >= 0 ? stlOfBed(b, p) : stlOfModel(p) });
-    const txt = await r.text();
-    if (!r.ok) throw Error(txt);
-    log(`Otvorené v PrusaSliceri: ${txt}`);
-    info(`Otvorené v PrusaSliceri: ${name}`);
-  } catch (e) {
-    log('PrusaSlicer sa nepodarilo otvoriť: ' + e.message, 'err');
-  }
-};
-
-// tlačidlo funguje len cez lokálny pomocník (spustit.bat)
-fetch('/__alive').then(r => r.text()).then(t => {
-  helper = t === 'ok';
-  if (t === 'no-slicer') $('toPrusa').title = 'Pomocník beží, ale PrusaSlicer sa nenašiel (premenná PRUSASLICER)';
-  updateSteps();
-}).catch(() => {});
 const download = (data, name, type) => {
   const blob = new Blob([data], { type });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });

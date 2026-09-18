@@ -124,19 +124,11 @@ Hlásenie sa vypíše žlto pod plánom a zapíše do logu. Diel pretiahnutý na
   Ten istý obrys má aj zadný panel, len bez vôle.
 - Pri viacerých podložkách sa prehliadač raz spýta, či povolí hromadné sťahovanie. Povoľte.
 
-### Otvoriť v PrusaSliceri
+### Otvorenie v PrusaSliceri
 
-PrusaSlicer nepozná viac podložiek v jednom projekte, to vie Bambu Studio alebo OrcaSlicer.
-Každá podložka je preto samostatný súbor a otvára sa vždy jedna, vybraná v zozname vedľa tlačidla.
-
-1. Nástroj spustite cez **spustit.bat** (namiesto dvojkliku na `index.html`). Potrebuje Node.js.
-   Otvorí sa prehliadač na adrese `http://127.0.0.1:7777`.
-2. Po rozložení vyberte podložku a kliknite **Otvoriť v PrusaSliceri**.
-3. STL sa uloží do priečinka `out/` v projekte a rovno sa otvorí v PrusaSliceri.
-
-Keď nástroj otvoríte obyčajným dvojklikom, tlačidlo je vypnuté, lebo prehliadač sám nesmie spúšťať programy.
-Vtedy použite **Stiahnuť STL** a súbor otvorte ručne.
-Ak máte PrusaSlicer inde ako v `C:\Program Files\Prusa3D`, nastavte cestu premennou `PRUSASLICER`.
+Stiahnuté STL otvorte v PrusaSliceri cez File → Import alebo ho pretiahnite do okna.
+PrusaSlicer nepozná viac podložiek v jednom projekte (to vie Bambu Studio alebo OrcaSlicer),
+preto je každá podložka samostatný súbor a samostatný projekt.
 
 ---
 
@@ -179,8 +171,6 @@ Ak máte PrusaSlicer inde ako v `C:\Program Files\Prusa3D`, nastavte cestu preme
 | „Diel je bližšie ako X mm k inému“ | ručný posun alebo zväčšená medzera | posuňte diel, alebo znížte **Medzeru** |
 | Generovanie trvá dlho | veľké logo a vysoká kvalita | znížte **Kvalitu**, priebeh vidíte na lište |
 | Stiahol sa len prvý STL | prehliadač blokuje hromadné sťahovanie | v lište prehliadača povoľte sťahovanie viacerých súborov |
-| Tlačidlo **Otvoriť v PrusaSliceri** je vypnuté | nástroj nebeží cez pomocníka | spustite ho cez `spustit.bat` |
-| „PrusaSlicer sa nenašiel“ | je nainštalovaný inde | nastavte premennú `PRUSASLICER` na cestu k `prusa-slicer.exe` |
 | Prázdne okno po otvorení | starý prehliadač | použite Chrome alebo Edge |
 | Niečo iné zlyhalo | — | otvorte **Log** naspodku pravého panela, sú tam chyby aj upozornenia s časom |
 
@@ -194,5 +184,3 @@ sa vrátia predvolené.
 - `src.html` je zdrojový kód, `vendor/` sú knižnice (three.js, Manifold).
 - `index.html` vznikne príkazom `node build.mjs`, ktorý knižnice vloží dovnútra. Needitujte ho ručne.
 - Lokálny priečinok `test/` so vzorkami na kontrolu po zmenách nie je v repozitári.
-- `server.mjs` je voliteľný pomocník: servíruje nástroj na `127.0.0.1:7777` a otvára STL v PrusaSliceri.
-  Spúšťa ho `spustit.bat`. Hotové súbory ukladá do `out/`.
