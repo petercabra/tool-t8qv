@@ -29,64 +29,75 @@ Rozmer si v Illustratore zapamätajte (pole W a H). Nástroj musí ukázať to i
 
 ## 2. Postup v nástroji
 
-Hlavička vedie po krokoch, svieti vždy ten, ktorý je na rade.
+1. **Otvoriť súbor**, alebo ho pretiahnite do okna. Model sa vypočíta hneď.
+   Skontrolujte **Šírka × výška × hĺbka** vpravo hore oproti Illustratoru.
+2. Na karte **1. Písmeno** nastavte vľavo rez stenou. Model sa po zmene hodnoty prepočíta sám,
+   klávesom `Enter` hneď. Kým sa počíta, STL sa nedá stiahnuť, aby ste nestiahli starý model.
+3. Karta **2. Podložky a filament** rozloží diely na podložky a ukáže poradie tlače.
+4. **Stiahnuť STL** vpravo hore: na karte Písmeno uloží celé logo do jedného súboru, na karte Podložky
+   jeden súbor na podložku. **Plexi DXF** uloží obrys plexi na rezanie.
 
-**1 Otvoriť súbor** → **2 Vygenerovať model** → **3 Rozložiť na podložky** → **4 Stiahnuť STL**
+Na vyskúšanie je v prázdnom okne tlačidlo **Ukážkové logo** (10 oblých písmen vysokých 50 cm).
 
-1. **Otvoriť súbor** (alebo súbor pretiahnite do okna). Model sa vygeneruje hneď.
-   Skontrolujte **Celok (mm)** vpravo hore oproti Illustratoru.
-2. Vľavo nastavte parametre rezu. Náčrt sa prekresľuje živo, model až po kliknutí na **Vygenerovať model**
-   (alebo klávesom `Enter` v poli). Dovtedy je sťahovanie zablokované, aby ste nestiahli starý model.
-3. **Rozložiť na podložky** rozmiestni diely na podložky podľa skutočného tvaru.
-4. **Stiahnuť STL** uloží jeden súbor na podložku. **Plexi DXF** uloží obrys plexi na rezanie.
-
-Dolný riadok hlavičky (**Zobrazenie**) mení len pohľad, nie výsledok: drôtový model, plexi, panel,
-mierka, kvalita a návrat z podložiek späť na logo.
+Lišta nad modelom (**Plexi**, **Panel**, **Sieť**, **Celý pohľad**) mení len pohľad, nie výsledok.
 
 ---
 
-## 3. Parametre rezu (ľavý panel)
+## 3. Karta Písmeno (ľavý panel)
 
-Náčrt je v mierke, hore je líce písmena, dole zadná strana. Predvolené hodnoty v zátvorke.
+Hore je rez stenou: líce je hore, zadná strana dole. Rovný stred steny je v náčrte prerušený, aby boli hrany čitateľné.
+Pole a jeho kóta sa zvýrazňujú spolu, klik na kótu skočí do poľa. Predvolené hodnoty v zátvorke.
 
 | Pole | Význam |
 |---|---|
 | Hĺbka (60) | celková hĺbka písmena |
-| Stena (1,6) | hrúbka steny, pri 0,4 mm tryske 4 obvodové čiary |
-| Predná hrana – šírka (4) | ako ďaleko trčí hrana dovnútra, na ňu dosadá plexi |
-| Predná hrana – hrúbka (1) | hrúbka tejto hrany |
-| Plexi (3) | hrúbka plexiskla, kreslí sa v náhľade a určuje priestor zaň |
-| Vôľa plexi (0,2) | medzera medzi stenou a plexi, zmenší obrys plexi aj v DXF |
-| Zadná hrana – šírka (3) | ako ďaleko trčí zadná hrana dovnútra |
-| Zadná hrana – hrúbka (1) | hrúbka zadnej hrany |
-| Od zadu (3) | ako ďaleko je zadná hrana od zadnej strany, vznikne priehlbina pre panel |
-| Panel (3) | hrúbka zadného panelu, len pre náhľad a kontrolu |
 | Duté (zapnuté) | vypnutím vznikne plný model bez dutiny |
+| Hrúbka steny (1,6) | pri 0,4 mm tryske 4 obvodové čiary |
+| Predná hrana: šírka (4) | ako ďaleko trčí hrana dovnútra, na ňu dosadá plexi |
+| Predná hrana: hrúbka (1) | hrúbka tejto hrany |
+| Plexi: hrúbka (3) | kreslí sa v náhľade a určuje priestor zaň |
+| Plexi: vôľa po obvode (0,2) | medzera medzi stenou a plexi, zmenší obrys plexi aj v DXF |
+| Zadná hrana: šírka (3) | ako ďaleko trčí zadná hrana dovnútra |
+| Zadná hrana: hrúbka (1) | hrúbka zadnej hrany |
+| Zadná hrana: od zadnej strany (3) | hĺbka priehlbiny pre panel |
+| Zadný panel: hrúbka (3) | len pre náhľad a kontrolu |
+| Presnosť (maximálna) | najväčšia odchýlka steny od krivky vo výkrese, pozri nižšie |
+| Mierka (1) | nechajte 1. Iná hodnota svieti žlto a je varovanie aj pod modelom |
 
-Ďalšie:
-
-- **Nábeh 45°** pod zadnou hranou je pevný. Tlačí sa bez podpier.
+- **Nábeh 45°** pod zadnou hranou je pevný a je to šikmá plocha, nie schody. Tlačí sa bez podpier.
 - **Zaoblenie**: roh v záreze písmena (napríklad v strede N) je zaoblený polomerom rovným hrúbke steny,
   resp. steny s hranou. Rohy otvoru pri vonkajších rohoch písmena ostávajú ostré.
-- **Kvalita (8)**: počet úsekov na krivku a jemnosť schodov nábehu. 8 zodpovedá vrstve 0,2 mm.
-  Vyššia hodnota je hladšia a väčšia, nižšia rýchlejšia.
-- **Mierka (1)**: nechajte 1. Iná hodnota svieti žlto a je varovanie aj v info riadku.
+
+### Presnosť
+
+Počet bodov sa riadi veľkosťou oblúka, takže 50 cm písmeno je rovnako hladké ako 5 cm.
+
+| Voľba | Kedy |
+|---|---|
+| Maximálna, 0,001 mm | predvolená. Jemnejšie súradnice PrusaSlicer do G-kódu nezapisuje (3 desatinné miesta) |
+| Vysoká, 0,005 mm | rovnaká presnosť, akou PrusaSlicer prevádza súbory STEP. Menšie STL, rýchlejšie rezanie |
+| Rýchla, 0,02 mm | rýchly odhad pri veľmi veľkých logách |
+
+PrusaSlicer dráhu trysky pri rezaní sám zjednoduší o najviac 0,0125 mm (**G-code resolution** v profile tlače).
+Kto chce využiť celú presnosť STL, zníži túto hodnotu.
 
 ---
 
-## 4. Filament a plán tlače (pravý panel)
+## 4. Karta Podložky a filament
 
 | Pole | Význam |
 |---|---|
-| PLA / PETG | nastaví hustotu (1,24 / 1,27 g/cm³), hustotu možno prepísať |
-| Korekcia (100 %) | doladenie voči sliceru: skutočná hmotnosť ÷ vypočítaná × 100 |
-| Plná rolka (1000 g) | koľko je na novej rolke, plán si ich pridá toľko, koľko treba |
-| Zvyšky (g) | rozrobené rolky, napríklad `420, 700`, použijú sa prvé |
-| Podložka (800 × 800) | rozmer podložky tlačiarne |
+| Materiál | PLA alebo PETG nastaví hustotu (1,24 / 1,27 g/cm³), hustotu možno prepísať |
+| Korekcia hmotnosti (100 %) | doladenie voči sliceru: skutočná hmotnosť ÷ vypočítaná × 100 |
+| Nová rolka (1000 g) | koľko je na novej rolke, plán si ich pridá toľko, koľko treba |
+| Zvyšky roliek (g) | rozrobené rolky, napríklad `420, 700`, použijú sa prvé |
+| Podložka, rozmer (800 × 800) | rozmer podložky tlačiarne |
 | Medzera (5) | najmenšia medzera medzi dielmi a od okraja podložky |
 
-Výsledok: celková hmotnosť, dĺžka struny 1,75 mm, počet rolky, poradie tlače, obsah podložiek a zostatok na rolke.
-Rolka sa nikdy nemení uprostred podložky. V tabuľke objektov je hmotnosť každého dielu.
+Po zmene týchto hodnôt kliknite **Rozložiť znova**, dovtedy sa STL podložiek nedá stiahnuť.
+
+Výsledok vpravo: celková hmotnosť, dĺžka struny 1,75 mm, počet rolky, poradie tlače, obsah podložiek a zostatok na rolke.
+Rolka sa nikdy nemení uprostred podložky. V tabuľke dielov je hmotnosť každého dielu.
 
 **Kalibrácia korekcie:** vytlačte jeden diel, porovnajte hmotnosť so slicerom a hodnotu prepíšte.
 Odhad vychádza z objemu modelu, nie zo skutočnej dráhy trysky.
@@ -108,10 +119,10 @@ Ručné úpravy v pohľade na podložky:
 | Otočenie o 15° | `R`, späť `Shift+R` |
 | Plynulé otáčanie | `Alt` a ťahanie |
 | Zrušenie výberu | kliknutie mimo dielu |
-| Späť na logo | tlačidlo **Späť na logo** |
+| Späť na logo | karta **1. Písmeno** |
 
 Po každej úprave sa kontroluje, či diel neprečnieva z podložky a či dodržuje medzeru.
-Hlásenie sa vypíše žlto pod plánom a zapíše do logu. Diel pretiahnutý na inú podložku sa na ňu aj priradí.
+Hlásenie sa vypíše žlto nad plánom a do záznamu. Po zmene rezu stenou sa podložky rozložia znova, ručné úpravy sa nezachovajú. Diel pretiahnutý na inú podložku sa na ňu aj priradí.
 
 ---
 
@@ -161,18 +172,19 @@ preto je každá podložka samostatný súbor a samostatný projekt.
 
 | Príznak | Príčina | Riešenie |
 |---|---|---|
-| Rozmery sú násobkom skutočných (napríklad 4×) | pole **Mierka** nie je 1 | dajte 1, pole svieti žlto a varuje aj info riadok |
+| Rozmery sú násobkom skutočných (napríklad 4×) | pole **Mierka** nie je 1 | dajte 1, pole svieti žlto a varuje aj riadok pod modelom |
 | „Nenašli sa žiadne uzavreté tvary“ | text nie je na krivky, alebo PDF je obrázok | `Ctrl+Shift+O` v Illustratore, PDF uložte znova z Illustratora |
-| Písmeno je plné, bez dutiny | ťah je užší ako dve steny | zväčšite písmo alebo zmenšite **Stena** |
+| Písmeno je plné, bez dutiny | ťah je užší ako dve steny | zväčšite písmo alebo zmenšite **Hrúbku steny** |
 | Dve písmená sú jeden objekt | v Illustratore sa dotýkajú alebo sú zlúčené | rozdeľte ich na samostatné cesty |
-| Model sa nedá stiahnuť, tlačidlo je vypnuté | zmenili ste parameter | kliknite **Vygenerovať model** |
-| Nezaradené diely ležia pod podložkami | nevyšiel filament alebo sú väčšie ako podložka | doplňte **Zvyšky**, zväčšite **Plnú rolku**, alebo diel zmenšite |
+| STL sa nedá stiahnuť, tlačidlo je sivé | model sa ešte počíta, alebo ste zmenili podložku či rolky | počkajte, na karte Podložky kliknite **Rozložiť znova** |
+| Nezaradené diely ležia pod podložkami | nevyšiel filament alebo sú väčšie ako podložka | doplňte **Zvyšky roliek**, zväčšite **Novú rolku**, alebo diel zmenšite |
 | „Diel je mimo podložky“ | ručný posun alebo otočenie | posuňte späť, alebo dajte **Rozložiť znova** |
 | „Diel je bližšie ako X mm k inému“ | ručný posun alebo zväčšená medzera | posuňte diel, alebo znížte **Medzeru** |
-| Generovanie trvá dlho | veľké logo a vysoká kvalita | znížte **Kvalitu**, priebeh vidíte na lište |
+| Výpočet alebo rezanie v sliceri trvá dlho | veľké logo a maximálna presnosť | zvoľte **Presnosť** Vysoká |
+| Oblúky sú hranaté aj pri maximálnej presnosti | vo výkrese sú už lomené čiary, nie krivky | exportujte znova ako SVG alebo PDF |
 | Stiahol sa len prvý STL | prehliadač blokuje hromadné sťahovanie | v lište prehliadača povoľte sťahovanie viacerých súborov |
 | Prázdne okno po otvorení | starý prehliadač | použite Chrome alebo Edge |
-| Niečo iné zlyhalo | — | otvorte **Log** naspodku pravého panela, sú tam chyby aj upozornenia s časom |
+| Niečo iné zlyhalo | — | otvorte **Záznam** naspodku pravého panela, sú tam chyby aj upozornenia s časom |
 
 Hodnoty parametrov aj nastavenia filamentu si prehliadač pamätá. Po vymazaní údajov stránky
 sa vrátia predvolené.
@@ -181,6 +193,6 @@ sa vrátia predvolené.
 
 ## 9. Pre úpravy nástroja
 
-- `src.html` je zdrojový kód, `vendor/` sú knižnice (three.js, Manifold).
-- `index.html` vznikne príkazom `node build.mjs`, ktorý knižnice vloží dovnútra. Needitujte ho ručne.
+- `src.html` je zdrojový kód stránky, `geometria.js` výpočet siete, `ukazka.js` ukážkové logo, `vendor/` knižnice (three.js, Manifold).
+- `index.html` vznikne príkazom `node build.mjs`, ktorý všetko vloží do jedného súboru. Needitujte ho ručne.
 - Lokálny priečinok `test/` so vzorkami na kontrolu po zmenách nie je v repozitári.

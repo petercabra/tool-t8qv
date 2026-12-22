@@ -6,164 +6,217 @@
 <meta name="robots" content="noindex, nofollow"><!-- nechceme byť vo vyhľadávačoch -->
 <title>Kazetové písmená → STL</title>
 <style>
-  :root { --bg: #16181c; --panel: #1f2228; --line: #2f333b; --text: #e8eaed; --muted: #9aa0a6; --accent: #f0a432; --hot: #4fc3f7; --err: #ff7b7b; --warn: #f5c26b; }
+  :root { --bg: #e4e9ef; --panel: #fff; --soft: #f3f5f8; --line: #d3dae2; --text: #17202b; --muted: #526070; --accent: #1d5fd1; --accent-soft: #e6eefc;
+    --letter: #e08a1e; --plexi: #7cc4ee; --board: #3c4756; --err: #b3261e; --err-soft: #fdecea; --warn: #7a4b00; --warn-soft: #fff3d9; }
+  * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   [hidden] { display: none !important; }
-  body { display: grid; grid-template-rows: auto 1fr; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .row.view { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-  .arrow, .lab { color: var(--muted); }
-  .btn i { display: inline-flex; width: 18px; height: 18px; margin-right: 7px; border-radius: 50%; background: rgba(255, 255, 255, .13); align-items: center; justify-content: center; font: 600 11px system-ui, sans-serif; font-style: normal; }
-  .btn.primary i { background: rgba(0, 0, 0, .22); }
-  .btn.small { padding: 5px 10px; font-size: 13px; }
-  h1 { margin: 0 6px 0 0; font-size: 15px; font-weight: 650; }
-  label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-  input[type=number] { width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; box-sizing: border-box; }
-  .btn { padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; background: #2a2e36; color: var(--text); font: 600 14px system-ui, sans-serif; cursor: pointer; }
-  .btn:hover { background: #343944; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1a1a; }
-  .btn:disabled { opacity: .4; cursor: default; }
-  #file { display: none; }
-  input[type=range], input[type=checkbox] { accent-color: var(--accent); }
-  #qv { min-width: 2ch; color: var(--text); font-variant-numeric: tabular-nums; }
-  #info { color: var(--muted); }
-  #info.err { color: var(--err); }
-  #scale.off { border-color: var(--warn); color: var(--warn); } /* mierka ≠ 1 mení rozmery oproti Illustratoru */
-  main { display: grid; grid-template-columns: 330px 1fr 300px; min-height: 0; }
+  body { display: grid; grid-template-rows: auto 1fr; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  .tabs { display: flex; padding: 3px; border-radius: 9px; background: var(--bg); }
+  .tabs button { padding: 7px 18px; border: 0; border-radius: 7px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
+  .tabs button[aria-selected=true] { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(23, 32, 43, .2); }
+  .tabs button:disabled { opacity: .5; cursor: default; }
+  .space { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #b4bfcb; border-radius: 8px; background: var(--panel); font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--soft); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #164fb3; }
+  .btn:disabled { background: var(--soft); border-color: var(--line); color: #7b8794; cursor: default; }
+  .btn.wide { width: 100%; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #file { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+  #file:focus-visible + .btn { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  main { display: grid; grid-template-columns: 330px 1fr 310px; min-height: 0; }
+  .panel { overflow: auto; padding: 16px; background: var(--panel); }
+  .panel.left { border-right: 1px solid var(--line); }
+  .panel.right { border-left: 1px solid var(--line); }
+  h2 { margin: 16px 0 2px; font-size: 14px; font-weight: 700; }
+  .panel > h2:first-child, #params > h2:first-child, #print > h2:first-child { margin-top: 0; }
+  h2 .sw { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; }
+
+  /* riadok nastavenia: názov vľavo, hodnota s jednotkou vpravo */
+  .f { display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 2px 8px; border-radius: 7px; }
+  .f > span:first-child { flex: 1; }
+  .f .u { width: 34px; color: var(--muted); font-size: 13px; }
+  .f:hover, .f:focus-within { background: var(--accent-soft); }
+  input[type=number], input[type=text], select { height: 30px; padding: 0 8px; border: 1px solid #aeb9c5; border-radius: 6px; background: #fff; }
+  input[type=number] { width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+  .f input[type=text] { width: 118px; }
+  .f select { width: 194px; }
+  .f.pair input { width: 66px; }
+  input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  label.check { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; }
+  input.off { border-color: #c77700; background: var(--warn-soft); } /* mierka ≠ 1 mení rozmery oproti Illustratoru */
+  .hint { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  ul.warn, .bad { margin: 8px 0 0; padding: 8px 12px; border-radius: 7px; background: var(--warn-soft); color: var(--warn); list-style: none; font-size: 13px; }
+  ul.warn:empty { display: none; }
+  ul.warn li + li { margin-top: 5px; }
+
+  /* náčrt rezu stenou */
+  #sketch { display: block; width: 100%; margin: 6px 0 4px; border-radius: 9px; background: var(--soft); }
+  @media (min-height: 780px) and (min-width: 861px) { #sticky { position: sticky; top: -16px; z-index: 1; padding: 6px 0; background: var(--panel); } } /* náčrt a upozornenia ostávajú na očiach aj pri dolných poliach */
+  #sketch text { fill: var(--text); font: 600 12px system-ui, "Segoe UI", sans-serif; }
+  #sketch .side { fill: var(--muted); font-weight: 500; }
+  #sketch .wall { fill: var(--letter); }
+  #sketch .plexi { fill: var(--plexi); }
+  #sketch .board { fill: var(--board); }
+  #sketch .cut { stroke: var(--soft); stroke-width: 9; fill: none; }
+  #sketch .cutline { stroke: var(--muted); fill: none; }
+  #sketch .dim { cursor: pointer; }
+  #sketch .dim path { stroke: #526070; fill: none; }
+  #sketch .dim .hit { stroke: transparent; stroke-width: 16; }
+  #sketch .dim.on path:not(.hit) { stroke: var(--accent); stroke-width: 2.5; }
+  #sketch .dim.on text { fill: var(--accent); font-size: 14px; font-weight: 700; }
+
   #view { position: relative; min-height: 0; overflow: hidden; }
   #view canvas { display: block; }
   .labels { position: absolute; inset: 0; pointer-events: none; }
-  .lbl { padding: 1px 7px; border-radius: 10px; background: rgba(15, 17, 20, .75); color: #fff; font: 600 11px system-ui, sans-serif; }
-  .lbl.on { background: var(--hot); color: #000; }
-  #busy { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgba(12, 14, 17, .72); color: var(--text); z-index: 5; }
-  #busy .spin { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  #busy .bar { width: 240px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  #busy .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
-  #log { margin: 6px 0 0; padding: 0; list-style: none; max-height: 190px; overflow: auto; font-size: 12px; color: var(--muted); }
-  #log li { padding: 3px 0; border-bottom: 1px solid #262a31; }
+  .lbl { padding: 1px 8px; border-radius: 10px; background: rgba(23, 32, 43, .82); color: #fff; font: 600 12px system-ui, sans-serif; }
+  .lbl.on { background: var(--accent); }
+  .bar { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 6px 14px; border-radius: 9px; background: rgba(255, 255, 255, .94); box-shadow: 0 1px 4px rgba(23, 32, 43, .18); }
+  .bar .btn { padding: 3px 10px; font-size: 13px; }
+  #info { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, .94); color: var(--muted); font-size: 13px; }
+  #info.err { background: var(--err-soft); color: var(--err); font-weight: 600; }
+  #busy { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 280px; padding: 12px 16px; border-radius: 10px; background: #fff; box-shadow: 0 4px 18px rgba(23, 32, 43, .25); z-index: 5; }
+  #busy .pb { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+  #busy .pb i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+  #empty { position: absolute; inset: 20px; display: grid; place-content: center; justify-items: center; gap: 14px; border: 2px dashed #9fadbc; border-radius: 14px; background: var(--bg); text-align: center; }
+  #empty b { font-size: 20px; }
+  #empty p { max-width: 430px; margin: 0; color: var(--muted); }
+  body.drag #empty { border-color: var(--accent); background: var(--accent-soft); }
+
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0; }
+  .sum div:first-child { grid-column: 1 / -1; }
+  .sum dt { color: var(--muted); font-size: 13px; }
+  .sum dd { margin: 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .spool { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .spool > b { display: flex; justify-content: space-between; }
+  .spool .bed { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .spool .left { margin-top: 4px; color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { padding: 4px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 600; text-align: right; }
+  td { padding: 5px 6px; border-bottom: 1px solid #e6eaef; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.on td { background: var(--accent-soft); }
+  #logBox { margin-top: 22px; }
+  #logBox summary { color: var(--muted); cursor: pointer; }
+  #log { margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; list-style: none; color: var(--muted); font-size: 13px; }
+  #log li { padding: 4px 0; border-bottom: 1px solid #e6eaef; }
   #log li.err { color: var(--err); }
   #log li.warn { color: var(--warn); }
-  #logBox summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-  #empty { position: absolute; inset: 24px; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 16px; text-align: center; pointer-events: none; }
-  #empty[hidden] { display: none; }
-  body.drag #empty { border-color: var(--accent); color: var(--text); }
-  aside, #params { overflow: auto; padding: 14px 15px; background: var(--panel); }
-  aside { border-left: 1px solid var(--line); }
-  #params { border-right: 1px solid var(--line); overflow-x: hidden; }
-  h2 { margin: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-  #total { margin-bottom: 18px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .frow { display: flex; align-items: center; gap: 6px; margin: 6px 0; color: var(--muted); }
-  .frow input[type=number] { width: 58px; }
-  .frow input[type=text] { flex: 1; min-width: 60px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
-  select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
-  #fil { margin: 10px 0 18px; font-size: 13px; line-height: 1.5; }
-  #fil b { font-size: 15px; }
-  #fil .spool { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
-  #fil .bed { color: var(--muted); }
-  #fil .bad { color: var(--warn); }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th { color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-  td { text-align: right; padding: 4px 6px; border-bottom: 1px solid #262a31; }
-  th:first-child, td:first-child { text-align: left; color: var(--muted); }
-  tr.on td { background: rgba(79, 195, 247, .15); color: var(--text); }
-
-  /* rez stenou s poľami na kótach */
-  .hint { margin: 2px 0 10px; color: var(--muted); font-size: 12px; }
-  #profile { position: relative; width: 300px; height: 500px; }
-  #profile svg { position: absolute; inset: 0; }
-  #profile text { fill: #d4d8dd; font: 11px system-ui, sans-serif; }
-  #profile .dim { position: absolute; width: 50px; padding: 3px 5px; font-size: 13px; }
-  .wall { fill: #6b7380; stroke: #d4d8dd; }
-  .plexi { fill: rgba(79, 195, 247, .5); stroke: #8fdcff; }
-  .board { fill: rgba(240, 164, 50, .5); stroke: #ffc15e; }
-  .kota { stroke: var(--text); marker-start: url(#ar); marker-end: url(#ar); }
-  .kota1 { stroke: var(--text); marker-end: url(#ar); }
-  .tenka { stroke: var(--text); }
-  .pom { stroke: #9aa0a6; stroke-dasharray: 3 3; }
-  #warn { margin: 8px 0 0; padding: 0; list-style: none; color: var(--warn); font-size: 13px; }
-  #warn li { margin-top: 6px; }
-  @media (max-width: 900px) {
+  @media (max-width: 1100px) { main { grid-template-columns: 300px 1fr 260px; } .f select { width: 170px; } }
+  @media (max-width: 860px) {
     body { height: auto; }
-    main { grid-template-columns: 1fr; grid-template-rows: auto 65vh auto; }
-    aside, #params { border: 0; border-top: 1px solid var(--line); }
+    main { grid-template-columns: 1fr; grid-template-rows: 60vh auto auto; }
+    #view { grid-row: 1; }
+    .panel.left, .panel.right { border: 0; border-top: 1px solid var(--line); }
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="row steps">
-    <h1>Kazetové písmená → STL</h1>
-    <label class="btn primary" id="openBtn" for="file"><i>1</i>Otvoriť súbor</label>
+  <h1>Kazetové písmená → STL</h1>
+  <div>
     <input type="file" id="file" accept=".dxf,.svg,.pdf">
-    <span class="arrow">→</span>
-    <button class="btn" id="regen" disabled title="Prepočíta model podľa parametrov vľavo (funguje aj Enter v poli)"><i>2</i>Vygenerovať model</button>
-    <span class="arrow">→</span>
-    <button class="btn" id="nest" disabled title="Rozloží diely na podložky (skutočný tvar, 4 otočenia)"><i>3</i>Rozložiť na podložky</button>
-    <span class="arrow">→</span>
-    <button class="btn" id="save" disabled><i>4</i>Stiahnuť STL</button>
-    <button class="btn" id="plexiDxf" disabled title="Obrys plexi 1:1 v mm na rezanie (vrátane vôle)">Plexi DXF</button>
+    <label class="btn" id="openBtn" for="file">Otvoriť súbor</label>
   </div>
-  <div class="row view">
-    <span class="lab">Zobrazenie:</span>
-    <button class="btn small" id="viewLogo" hidden title="Späť na pohľad loga">Späť na logo</button>
-    <label><input type="checkbox" id="wire"> Drôtový model</label>
-    <label><input type="checkbox" id="showPlexi" checked> Plexi</label>
-    <label><input type="checkbox" id="showBoard" checked> Panel</label>
-    <label>Mierka <input type="number" id="scale" value="1" min="0.001" step="0.01"></label>
-    <label title="Úseky na jednu krivku a jemnosť schodov nábehu. Viac = hladšie, väčšie STL.">Kvalita <input type="range" id="quality" min="1" max="16" value="8"> <output id="qv">8</output></label>
-    <span id="info">Načítavam…</span>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabLogo" aria-selected="true">1. Písmeno</button>
+    <button role="tab" id="tabBeds" aria-selected="false" disabled title="Rozloží diely na podložky tlačiarne">2. Podložky a filament</button>
+  </div>
+  <span class="space"></span>
+  <div class="acts">
+    <button class="btn" id="plexiDxf" disabled title="Obrys plexi 1:1 v mm na rezanie (vrátane vôle)">Plexi DXF</button>
+    <button class="btn primary" id="save" disabled>Stiahnuť STL</button>
   </div>
 </header>
 <main>
-  <section id="params">
-    <h2>Parametre (mm)</h2>
-    <label style="margin: 8px 0 2px"><input type="checkbox" id="hollow" checked> Duté (kazetové písmeno)</label>
-    <p class="hint">Rez stenou v mierke · hore líce · nábeh zadnej hrany 45°</p>
-    <div id="profile">
-      <svg id="sketch" width="300" height="500" viewBox="0 0 300 500"></svg>
-      <!-- polohu polí nastavuje drawProfile() podľa kót -->
-      <input type="number" class="dim" id="p-H" value="60" min="1" step="0.5" title="Celková hĺbka písmena">
-      <input type="number" class="dim" id="p-w" value="1.6" min="0.2" step="0.1" title="Hrúbka steny">
-      <input type="number" class="dim" id="p-fW" value="4" min="0" step="0.5" title="Predná hrana: ako ďaleko trčí dovnútra">
-      <input type="number" class="dim" id="p-fT" value="1" min="0" step="0.1" title="Predná hrana: hrúbka">
-      <input type="number" class="dim" id="p-pT" value="3" min="0" step="0.1" title="Hrúbka plexiskla">
-      <input type="number" class="dim" id="p-pG" value="0.2" min="0" step="0.05" title="Vôľa medzi stenou a plexi (zmenší obrys plexi aj v DXF)">
-      <input type="number" class="dim" id="p-bW" value="3" min="0" step="0.5" title="Zadná hrana: ako ďaleko trčí dovnútra">
-      <input type="number" class="dim" id="p-bT" value="1" min="0" step="0.1" title="Zadná hrana: hrúbka">
-      <input type="number" class="dim" id="p-D" value="3" min="0" step="0.1" title="Vzdialenosť zadnej hrany od zadnej strany">
-      <input type="number" class="dim" id="p-kT" value="3" min="0" step="0.1" title="Hrúbka zadného panelu">
+  <section class="panel left">
+    <div id="params">
+      <h2>Rez stenou</h2>
+      <div id="sticky">
+        <svg id="sketch" viewBox="0 0 300 300" role="img" aria-label="Rez stenou písmena s kótami"></svg>
+        <ul class="warn" id="warn"></ul>
+      </div>
+      <h2><i class="sw" style="background: var(--letter)"></i>Písmeno</h2>
+      <label class="f" data-k="H"><span>Hĺbka</span><input type="number" id="p-H" value="60" min="1" step="0.5"><span class="u">mm</span></label>
+      <label class="check"><input type="checkbox" id="hollow" checked> Duté (kazetové)</label>
+      <div id="hollowOnly">
+        <label class="f" data-k="w"><span>Hrúbka steny</span><input type="number" id="p-w" value="1.6" min="0.2" step="0.1"><span class="u">mm</span></label>
+        <h2><i class="sw" style="background: var(--letter)"></i>Predná hrana, drží plexi</h2>
+        <label class="f" data-k="fW"><span>Šírka</span><input type="number" id="p-fW" value="4" min="0" step="0.5"><span class="u">mm</span></label>
+        <label class="f" data-k="fT"><span>Hrúbka</span><input type="number" id="p-fT" value="1" min="0" step="0.1"><span class="u">mm</span></label>
+        <h2><i class="sw" style="background: var(--plexi)"></i>Plexi</h2>
+        <label class="f" data-k="pT"><span>Hrúbka</span><input type="number" id="p-pT" value="3" min="0" step="0.1"><span class="u">mm</span></label>
+        <label class="f" data-k="pG" title="Medzera medzi stenou a plexi, zmenší obrys plexi aj v DXF"><span>Vôľa po obvode</span><input type="number" id="p-pG" value="0.2" min="0" step="0.05"><span class="u">mm</span></label>
+        <h2><i class="sw" style="background: var(--letter)"></i>Zadná hrana, drží panel</h2>
+        <label class="f" data-k="bW"><span>Šírka</span><input type="number" id="p-bW" value="3" min="0" step="0.5"><span class="u">mm</span></label>
+        <label class="f" data-k="bT"><span>Hrúbka</span><input type="number" id="p-bT" value="1" min="0" step="0.1"><span class="u">mm</span></label>
+        <label class="f" data-k="D"><span>Od zadnej strany</span><input type="number" id="p-D" value="3" min="0" step="0.1"><span class="u">mm</span></label>
+        <h2><i class="sw" style="background: var(--board)"></i>Zadný panel</h2>
+        <label class="f" data-k="kT"><span>Hrúbka</span><input type="number" id="p-kT" value="3" min="0" step="0.1"><span class="u">mm</span></label>
+      </div>
+      <h2>Výstup</h2>
+      <label class="f" title="Najväčšia odchýlka steny od krivky vo výkrese"><span>Presnosť</span><select id="tol">
+        <option value="0.001">Maximálna, 0,001 mm</option>
+        <option value="0.005">Vysoká, 0,005 mm</option>
+        <option value="0.02">Rýchla, 0,02 mm</option>
+      </select></label>
+      <label class="f" title="Nechajte 1, inak nebudú sedieť rozmery z Illustratora"><span>Mierka</span><input type="number" id="scale" value="1" min="0.001" step="0.01"><span class="u">×</span></label>
     </div>
-    <ul id="warn"></ul>
-  </section>
-  <div id="view">
-    <div id="empty">Pretiahni sem DXF, SVG alebo PDF z Illustratora<br>(text prevedený na krivky)</div>
-    <div id="busy" hidden><div class="spin"></div><div id="busyTxt">Pracujem…</div><div class="bar"><i id="busyBar"></i></div></div>
-  </div>
-  <aside>
-    <h2>Celok (mm)</h2>
-    <div id="total">—</div>
-    <h2>Filament a plán tlače</h2>
-    <div class="frow">
-      <select id="mat" title="Materiál nastaví hustotu">
+    <div id="print" hidden>
+      <h2>Podložka</h2>
+      <div class="f pair"><span>Rozmer</span><input type="number" id="bedX" value="800" min="50" step="10" aria-label="Šírka podložky"> × <input type="number" id="bedY" value="800" min="50" step="10" aria-label="Hĺbka podložky"><span class="u">mm</span></div>
+      <label class="f" title="Najmenšia medzera medzi dielmi a od okraja podložky"><span>Medzera</span><input type="number" id="gap" value="5" min="0" step="0.5"><span class="u">mm</span></label>
+      <h2>Filament</h2>
+      <label class="f"><span>Materiál</span><select id="mat" style="width: 118px">
         <option value="1.24">PLA</option>
         <option value="1.27">PETG</option>
-      </select>
-      <input type="number" id="dens" value="1.24" min="0.5" max="3" step="0.01" title="Hustota g/cm³"> g/cm³
+      </select><span class="u"></span></label>
+      <label class="f"><span>Hustota</span><input type="number" id="dens" value="1.24" min="0.5" max="3" step="0.01"><span class="u">g/cm³</span></label>
+      <label class="f" title="Doladenie voči sliceru: skutočná hmotnosť / vypočítaná × 100"><span>Korekcia hmotnosti</span><input type="number" id="corr" value="100" min="1" max="300" step="1"><span class="u">%</span></label>
+      <label class="f"><span>Nová rolka</span><input type="number" id="spoolFull" value="1000" min="1" step="50"><span class="u">g</span></label>
+      <label class="f" title="Rozrobené rolky oddelené čiarkou, použijú sa prvé"><span>Zvyšky roliek</span><input type="text" id="spools" value="" placeholder="420, 700"><span class="u">g</span></label>
+      <p style="margin: 18px 0 0"><button class="btn wide" id="nest">Rozložiť znova</button></p>
+      <h2>Ručná úprava</h2>
+      <p class="hint">Diel posuniete ťahaním. Vybraný diel otočí <b>R</b> o 15°, <b>Shift+R</b> späť. Plynulo ho otočíte ťahaním s <b>Alt</b>.</p>
     </div>
-    <div class="frow">
-      Korekcia <input type="number" id="corr" value="100" min="1" max="300" step="1" title="Doladenie voči sliceru: skutočná hmotnosť / vypočítaná × 100"> %
+  </section>
+  <div id="view">
+    <div class="bar" id="viewBar" hidden>
+      <span id="viewOpts" style="display: contents">
+        <label class="check"><input type="checkbox" id="showPlexi" checked> Plexi</label>
+        <label class="check"><input type="checkbox" id="showBoard" checked> Panel</label>
+      </span>
+      <label class="check"><input type="checkbox" id="wire"> Sieť</label>
+      <button class="btn" id="fit">Celý pohľad</button>
     </div>
-    <label class="frow" title="Plná nová rolka; plán si ich pridá toľko, koľko treba">Plná rolka <input type="number" id="spoolFull" value="1000" min="1" step="50"> g</label>
-    <label class="frow" title="Nedoplnené zvyšky na rozrobených rolkách, oddelené čiarkou. Použijú sa prvé, plán ich doplní novými rolkami.">Zvyšky (g) <input type="text" id="spools" value="" placeholder="napr. 420, 700"></label>
-    <label class="frow" title="Rozmer podložky tlačiarne">Podložka <input type="number" id="bedX" value="800" min="50" step="10"> × <input type="number" id="bedY" value="800" min="50" step="10"> mm</label>
-    <label class="frow" title="Najmenšia medzera medzi dielmi a od okraja podložky">Medzera <input type="number" id="gap" value="5" min="0" step="0.5"> mm</label>
-    <div id="fil"></div>
-    <h2>Objekty (mm)</h2>
-    <table><thead><tr><th>#</th><th>Šírka</th><th>Výška</th><th>g</th></tr></thead><tbody id="list"></tbody></table>
-    <details id="logBox" style="margin-top: 16px">
-      <summary>Log (<span id="logN">0</span>)</summary>
+    <div id="empty">
+      <b>Pretiahnite sem výkres loga</b>
+      <p>DXF, SVG alebo PDF z Illustratora. Text musí byť prevedený na krivky (Ctrl+Shift+O).</p>
+      <div class="acts"><label class="btn primary" for="file">Otvoriť súbor</label><button class="btn" id="demo">Ukážkové logo</button></div>
+    </div>
+    <div id="busy" role="status" hidden><div id="busyTxt">Pracujem…</div><div class="pb"><i id="busyBar"></i></div></div>
+    <div id="info" role="status" hidden></div>
+  </div>
+  <aside class="panel right">
+    <h2 id="sumTitle">Logo</h2>
+    <dl class="sum">
+      <div><dt>Šírka × výška × hĺbka</dt><dd id="total">—</dd></div>
+      <div><dt>Hmotnosť</dt><dd id="weight">—</dd></div>
+      <div><dt>Filament 1,75 mm</dt><dd id="meters">—</dd></div>
+    </dl>
+    <div id="fil" hidden></div>
+    <div id="objBox"><h2>Diely</h2>
+    <table><thead><tr><th>#</th><th>Šírka mm</th><th>Výška mm</th><th>g</th></tr></thead><tbody id="list"></tbody></table></div>
+    <details id="logBox">
+      <summary>Záznam (<span id="logN">0</span>)</summary>
       <ul id="log"></ul>
     </details>
   </aside>
@@ -175,27 +228,28 @@
   "three": "./vendor/three.module.min.js",
   "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
   "three/addons/loaders/SVGLoader.js": "./vendor/SVGLoader.js",
-  "three/addons/exporters/STLExporter.js": "./vendor/STLExporter.js",
   "three/addons/renderers/CSS2DRenderer.js": "./vendor/CSS2DRenderer.js",
   "three/addons/environments/RoomEnvironment.js": "./vendor/RoomEnvironment.js",
   "manifold-3d": "./vendor/manifold.js",
-  "manifold-wasm": "./vendor/manifold-wasm.js"
+  "manifold-wasm": "./vendor/manifold-wasm.js",
+  "geometria": "./geometria.js",
+  "ukazka": "./ukazka.js"
 } }
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import Module from 'manifold-3d';
 import wasmB64 from 'manifold-wasm';
+import { arcSteps, zones, insetAt } from 'geometria';
 
 const $ = id => document.getElementById(id);
 const V = (x, y) => new THREE.Vector2(x, y);
-const f2 = v => v.toFixed(2);
-const info = (msg, err) => { $('info').textContent = msg; $('info').className = err ? 'err' : ''; if (err) log(msg, 'err'); };
+const f2 = v => v.toFixed(2).replace('.', ',');
+const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
+const info = (msg, err) => { $('info').textContent = msg; $('info').className = err ? 'err' : ''; $('info').hidden = !msg; if (err) log(msg, 'err'); };
 
 // log: upozornenia a chyby si obsluha vie pozrieť aj neskôr
 let logCount = 0;
@@ -217,10 +271,55 @@ const busy = (on, text = '', pct = 0) => {
 };
 const yieldUI = () => new Promise(r => setTimeout(r));
 
-// Manifold = robustné 3D booleany, výsledok je vždy uzavretá sieť (bez dier pre slicer)
-const wasm = await Module({ wasmBinary: Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0)), locateFile: f => f });
-wasm.setup();
-const { Manifold, CrossSection } = wasm;
+// ---------- výpočet siete vo Workeroch ----------
+// Každé písmeno sa počíta samostatne, takže sa rozdelia na jadrá procesora a okno medzitým nezamrzne.
+// Worker dostane text Manifoldu a geometria.js v jednom súbore (Blob): moduly sa pri otvorení z disku (file://) vo Workeri načítať nedajú.
+let pool = null;
+async function getPool() {
+  const text = async name => (await fetch(import.meta.resolve(name))).text();
+  const [lib, geo] = await Promise.all([text('manifold-3d'), text('geometria')]);
+  const code = `${lib.replaceAll('import.meta.url', 'self.location.href').replace(/export\s+default\s+Module\s*;?/, '')}
+${geo.replace(/^export /gm, '')}
+let api;
+onmessage = async ({ data }) => {
+  try {
+    if (data.wasmBinary) { api = Module({ wasmBinary: data.wasmBinary, locateFile: f => f }).then(w => { w.setup(); return geometry(w); }); await api; return postMessage({}); }
+    const r = (await api).letter(data);
+    postMessage({ r }, r ? [r, r.plexi, r.board].filter(Boolean).flatMap(g => [g.pos.buffer, g.idx.buffer]) : []);
+  } catch (e) { postMessage({ err: e?.message || 'výpočet siete zlyhal' }); }
+};`;
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  const wasmBinary = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
+  const n = Math.max(1, Math.min(8, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
+  return Array.from({ length: n }, () => {
+    const w = new Worker(url);
+    let last = Promise.resolve();
+    // správy idú po jednej, odpoveď patrí vždy poslednej odoslanej
+    const call = msg => last = last.catch(() => {}).then(() => new Promise((res, rej) => {
+      w.onmessage = ({ data }) => data.err ? rej(Error(data.err)) : res(data.r);
+      w.onerror = e => rej(Error(e.message || 'Worker sa nespustil'));
+      w.postMessage(msg);
+    }));
+    const ready = call({ wasmBinary });
+    ready.catch(() => {}); // chybu ohlási až letters()
+    return msg => ready.then(() => call(msg));
+  });
+}
+
+// spočíta všetky písmená; null, ak medzitým začal novší výpočet
+async function letters(tasks, isCurrent, onDone) {
+  const workers = await (pool ||= getPool()), out = [];
+  const order = tasks.map((t, i) => i).sort((a, b) => tasks[b].outer.length - tasks[a].outer.length); // najzložitejšie prvé
+  let done = 0;
+  await Promise.all(workers.map(async call => {
+    while (order.length && isCurrent()) {
+      const i = order.shift();
+      out[i] = await call(tasks[i]);
+      if (isCurrent()) onDone(++done);
+    }
+  }));
+  return isCurrent() ? out : null;
+}
 
 // ---------- 3D scéna ----------
 const view = $('view');
@@ -231,7 +330,7 @@ const labelRenderer = new CSS2DRenderer();
 labelRenderer.domElement.className = 'labels';
 view.append(labelRenderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x16181c);
+scene.background = new THREE.Color(0xe4e9ef);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; // odrazy pre lesklé plexi a panel
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1e5);
 camera.up.set(0, 0, 1); // Z hore; v náhľade je líce hore (z=H), zadná strana na mriežke (z=0)
@@ -242,15 +341,13 @@ scene.add(camera);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.zoomToCursor = true; // detail hrany sa dá priblížiť kolieskom priamo nad ňou
-const baseMat = new THREE.MeshStandardMaterial({ color: 0xf0a432, roughness: 0.55, flatShading: true });
-const hotMat = new THREE.MeshStandardMaterial({ color: 0x4fc3f7, roughness: 0.55, flatShading: true });
-const plexiMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12 }); // biele lesklé
-const boardMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.12 }); // čierny lesklý, nepriehľadný
-// neviditeľná plocha v obryse dielu: kliknúť sa dá kdekoľvek v tvare, nielen na tenkú stenu
-const pickMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 });
+const baseMat = new THREE.MeshStandardMaterial({ color: 0xe08a1e, roughness: 0.6, flatShading: true });
+const hotMat = new THREE.MeshStandardMaterial({ color: 0x1d5fd1, roughness: 0.6, flatShading: true });
+const plexiMat = new THREE.MeshStandardMaterial({ color: 0x9fd6f5, roughness: 0.25 }); // farby sedia s náčrtom rezu
+const boardMat = new THREE.MeshStandardMaterial({ color: 0x3c4756, roughness: 0.4 });
 const model = new THREE.Group(), plexis = new THREE.Group(), boards = new THREE.Group(); // plexi a panel sa neexportujú
 scene.add(model, plexis, boards);
-let src = null, grid = null, meshes = [], labels = [], hot = -1, fileName = 'model', plexiOutlines = [], objects = [];
+let src = null, grid = null, meshes = [], picks = [], labels = [], hot = -1, fileName = 'model', plexiOutlines = [], objects = [];
 let layout = null; // rozloženie na podložky: { bedX, bedY, gap, beds: [{ spool, items }] }
 
 new ResizeObserver(() => {
@@ -266,20 +363,59 @@ renderer.setAnimationLoop(() => {
   labelRenderer.render(scene, camera);
 });
 
+// ---------- krivky → lomená čiara s odchýlkou v mm ----------
+// tol = najväčšia vzdialenosť tetivy od skutočnej krivky (v jednotkách súboru). Počet bodov určuje veľkosť oblúka,
+// nie pevný počet úsekov, takže 50 cm písmeno je rovnako hladké ako 5 cm.
+const dd = (a, b, c) => Math.hypot(a.x - 2 * b.x + c.x, a.y - 2 * b.y + c.y);
+const cubicSteps = (p0, p1, p2, p3, tol) => Math.max(1, Math.ceil(Math.sqrt(0.75 * Math.max(dd(p0, p1, p2), dd(p1, p2, p3)) / tol))); // Wangov odhad, zaručená horná hranica
+const cubicTo = (out, p0, p1, p2, p3, tol) => {
+  const n = cubicSteps(p0, p1, p2, p3, tol);
+  for (let i = 1; i < n; i++) {
+    const t = i / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    out.push(V(a * p0.x + b * p1.x + c * p2.x + d * p3.x, a * p0.y + b * p1.y + c * p2.y + d * p3.y));
+  }
+  out.push(p3.clone());
+};
+// ľubovoľná krivka f(t): delí na polovice, kým body v 1/4, 1/2 a 3/4 neležia do tol od tetivy
+const adaptive = (out, f, t0, t1, tol, p0 = f(t0), p1 = f(t1), depth = 0) => {
+  const L = p0.distanceTo(p1) || 1e-12;
+  const off = t => { const q = f(t0 + (t1 - t0) * t); return L < 1e-9 ? q.distanceTo(p0) : Math.abs((p1.x - p0.x) * (q.y - p0.y) - (p1.y - p0.y) * (q.x - p0.x)) / L; };
+  if (depth < 2 || (depth < 16 && Math.max(off(0.25), off(0.5), off(0.75)) > tol)) {
+    const tm = (t0 + t1) / 2, pm = f(tm);
+    adaptive(out, f, t0, tm, tol, p0, pm, depth + 1);
+    adaptive(out, f, tm, t1, tol, pm, p1, depth + 1);
+  } else out.push(p1);
+};
+function flatPath(path, tol) { // THREE.Shape / Path → body
+  const out = [];
+  for (const c of path.curves) {
+    if (!out.length) out.push(c.getPoint(0));
+    if (c.isLineCurve) out.push(c.v2.clone());
+    else if (c.isCubicBezierCurve) cubicTo(out, c.v0, c.v1, c.v2, c.v3, tol);
+    else if (c.isQuadraticBezierCurve) cubicTo(out, c.v0, c.v0.clone().lerp(c.v1, 2 / 3), c.v2.clone().lerp(c.v1, 2 / 3), c.v2, tol);
+    else adaptive(out, t => c.getPoint(t), 0, 1, tol);
+  }
+  const uniq = out.filter((p, i) => !i || p.distanceTo(out[i - 1]) > 1e-9);
+  while (uniq.length > 1 && uniq[0].distanceTo(uniq.at(-1)) < 1e-9) uniq.pop();
+  return uniq;
+}
+
 // ---------- SVG (Illustrator: 1 jednotka = 1 pt) ----------
-function svgSource(text) {
+function svgSource(text, tol) {
   const data = new SVGLoader().parse(text);
   const w = data.xml.getAttribute('width') || '', vb = data.xml.viewBox?.baseVal;
   const mmPer = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6 }[w.match(/[a-z]+$/)?.[0]];
   const k = mmPer && vb?.width ? parseFloat(w) * mmPer / vb.width : 25.4 / 72;
-  return { shapes: data.paths.flatMap(p => SVGLoader.createShapes(p)), k, flip: true, note: '' };
+  const shapes = data.paths.flatMap(p => SVGLoader.createShapes(p))
+    .map(s => ({ shape: flatPath(s, tol / k), holes: s.holes.map(h => flatPath(h, tol / k)) }));
+  return { shapes, k, flip: true, note: '' };
 }
 
 // ---------- PDF (vektorové, napr. z Illustratora) ----------
 // Bez knižnice: rozbalí Flate prúdy cez DecompressionStream a prečíta cesty z obsahu stránky.
 // ponytail: berie vyplnené cesty zo všetkých prúdov, ktoré vyzerajú ako obsah; ignoruje XObject formuláre
 // (ich umiestnenie), obrysové čiary a text, ktorý nie je prevedený na krivky.
-async function pdfSource(bytes, seg) {
+async function pdfSource(bytes, tol) {
   const s = new TextDecoder('latin1').decode(bytes);
   const polys = [];
   let streams = 0;
@@ -299,22 +435,15 @@ async function pdfSource(bytes, seg) {
     } catch { continue; }
     if (!/[-\d.]+\s+[-\d.]+\s+m[\s\r\n]/.test(data) || !/[\s\r\n][fFbB]\*?[\s\r\n]/.test(data)) continue;
     streams++;
-    pdfPaths(data, seg, polys);
+    pdfPaths(data, tol * 72 / 25.4, polys);
   }
   if (!streams) throw Error('V PDF som nenašiel vektorové cesty. Ulož ho z Illustratora ako PDF (nie ako obrázok).');
   return { shapes: shapesFromPolys(polys), k: 25.4 / 72, flip: false, note: '' }; // PDF je v bodoch, Y hore
 }
 
 // obsah stránky: q/Q/cm (transformácie), m/l/c/v/y/re/h (cesty), W (orez), f/b/B (výplň)
-function pdfPaths(text, seg, out) {
-  const bez = (sub, p1, p2, p3) => {
-    const p0 = sub.at(-1);
-    for (let i = 1; i <= seg; i++) {
-      const t = i / seg, u = 1 - t;
-      sub.push(V(u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-        u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y));
-    }
-  };
+function pdfPaths(text, tol, out) {
+  const bez = (sub, p1, p2, p3) => cubicTo(sub, sub.at(-1), p1, p2, p3, tol); // body sú už po transformácii cm
   let m = new THREE.Matrix3(), stack = [], args = [], subs = [], sub = null, start = null, clip = false;
   const n = i => args[args.length - i];
   const pt = (x, y) => V(x, y).applyMatrix3(m);
@@ -344,9 +473,8 @@ function pdfPaths(text, seg, out) {
 }
 
 // ---------- DXF ----------
-// seg = úseky na krivku (Bézier / úsek splajnu); celý kruh = 4 × seg, rovnako ako v SVG
-// ponytail: pevný počet úsekov bez ohľadu na veľkosť krivky; ak by STL rástli priveľmi, prejsť na toleranciu v mm
-function dxfSource(text, seg) {
+// tol = odchýlka krivky v mm; v bloku so zväčšením sa delí jeho mierkou
+function dxfSource(text, tolMM) {
   const lines = text.split(/\r?\n/), pairs = [];
   for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([+lines[i], lines[i + 1].trim()]);
 
@@ -358,6 +486,7 @@ function dxfSource(text, seg) {
 
   const u = pairs.findIndex(p => p[0] === 9 && p[1] === '$INSUNITS');
   const k = { 1: 25.4, 2: 304.8, 5: 10, 6: 1000 }[u >= 0 ? +pairs[u + 1][1] : 4] ?? 1;
+  let tol = tolMM / k;
 
   // bloky (Illustrator dáva krivky do bloku + INSERT)
   const blocks = {}, top = [];
@@ -374,7 +503,7 @@ function dxfSource(text, seg) {
 
   const contours = [], skipped = {};
   const addArc = (out, cx, cy, r, a0, sweep) => {
-    const n = Math.max(2, Math.ceil(Math.abs(sweep) / (2 * Math.PI) * 4 * seg));
+    const n = arcSteps(r, sweep, tol);
     for (let i = 1; i <= n; i++) out.push(V(cx + r * Math.cos(a0 + sweep * i / n), cy + r * Math.sin(a0 + sweep * i / n)));
   };
   const polyline = (pts, bulges, closed) => {
@@ -391,6 +520,8 @@ function dxfSource(text, seg) {
   };
 
   function walk(list, tf, depth) {
+    const m = tf.elements;
+    tol = tolMM / k / (Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[3], m[4])) || 1);
     for (let i = 0; i < list.length; i++) {
       const [type, e] = list[i];
       let c = null;
@@ -424,7 +555,7 @@ function dxfSource(text, seg) {
         c = { pts, closed: false };
       } else if (type === 'ELLIPSE') {
         const cx = num(e, 10), cy = num(e, 20), mx = num(e, 11), my = num(e, 21), ratio = num(e, 40, 1);
-        const t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), n = 4 * seg, pts = [];
+        const t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), n = arcSteps(Math.hypot(mx, my) * Math.max(1, ratio), t1 - t0, tol), pts = [];
         for (let j = 0; j <= n; j++) {
           const t = t0 + (t1 - t0) * j / n;
           pts.push(V(cx + mx * Math.cos(t) - ratio * my * Math.sin(t), cy + my * Math.cos(t) + ratio * mx * Math.sin(t)));
@@ -439,7 +570,9 @@ function dxfSource(text, seg) {
           .scale(num(e, 41, 1), num(e, 42, 1))
           .rotate(-num(e, 50) * Math.PI / 180) // Matrix3.rotate otáča v smere hodín
           .translate(num(e, 10), num(e, 20));
+        const outer = tol;
         walk(b.ents, tf.clone().multiply(m), depth + 1);
+        tol = outer;
       } else skipped[type] = (skipped[type] || 0) + 1; // HATCH = len kópia obrysov, TEXT = neprevedený text
       if (c?.pts.length > 1) { c.pts.forEach(p => p.applyMatrix3(tf)); contours.push(c); }
     }
@@ -464,9 +597,9 @@ function dxfSource(text, seg) {
       };
       for (let s = deg; s <= n; s++) {
         if (knots[s + 1] <= knots[s]) continue;
-        for (let j = 0; j < seg; j++) pts.push(at(s, knots[s] + (knots[s + 1] - knots[s]) * j / seg));
+        if (!pts.length) pts.push(at(s, knots[s]));
+        adaptive(pts, t => at(s, t), knots[s], knots[s + 1], tol);
       }
-      pts.push(at(n, knots[n + 1]));
       return { pts, closed };
     }
   }
@@ -474,8 +607,8 @@ function dxfSource(text, seg) {
 
   // bbox kvôli tolerancii spájania
   const all = contours.flatMap(c => c.pts), box = new THREE.Box2().setFromPoints(all);
-  const tol = Math.max(1e-6, box.getSize(V()).length() * 1e-5);
-  const near = (a, b) => a.distanceTo(b) <= tol;
+  const snap = Math.max(1e-6, box.getSize(V()).length() * 1e-5);
+  const near = (a, b) => a.distanceTo(b) <= snap;
 
   // otvorené úseky pospájaj do uzavretých obrysov
   const closed = [], open = [];
@@ -520,8 +653,8 @@ function shapesFromPolys(closed) {
         p.depth++;
         if (!p.parent || q.area < p.parent.area) p.parent = q;
       }
-  for (const p of polys) if (p.depth % 2 === 0) p.shape = new THREE.Shape(p.pts);
-  for (const p of polys) if (p.depth % 2) p.parent.shape.holes.push(new THREE.Path(p.pts));
+  for (const p of polys) if (p.depth % 2 === 0) p.shape = { shape: p.pts, holes: [] };
+  for (const p of polys) if (p.depth % 2) p.parent.shape.holes.push(p.pts);
   return polys.filter(p => p.shape).map(p => p.shape);
 }
 
@@ -532,8 +665,9 @@ try { // obsluha nemusí parametre zadávať zakaždým
   const saved = JSON.parse(localStorage.getItem('kazety-params-v2'));
   if (saved) { $('hollow').checked = saved.hollow; KEYS.forEach(k => { if (saved[k] != null) $('p-' + k).value = saved[k]; }); }
 } catch {}
-const segs = () => 4 * +$('quality').value;
-const step = () => 1.6 / +$('quality').value; // výška schodu nábehu, kvalita 8 = 0,2 mm (bežná vrstva)
+try { if (localStorage.getItem('kazety-presnost')) $('tol').value = localStorage.getItem('kazety-presnost'); } catch {}
+if (!$('tol').value) $('tol').selectedIndex = 0;
+const tolerance = () => +$('tol').value; // povolená odchýlka steny od krivky v mm
 
 function problems(p) {
   if (!(p.H > 0)) return { err: 'Hĺbka musí byť väčšia ako 0.' };
@@ -546,167 +680,53 @@ function problems(p) {
   return { warn };
 }
 
-// z = vzdialenosť od líca. Zlomy profilu: líce, predný lip, začiatok nábehu, zadný lip, zadná strana
-const zones = p => { const back = p.H - p.D, lip = back - p.bT; return { back, lip, taper: lip - p.bW }; };
-
-// o koľko je vnútorná plocha steny odsadená od vonkajšieho obrysu vo vzdialenosti z od líca (nábeh = presná 45° čiara)
-function insetAt(p, z) {
-  const { back, taper } = zones(p);
-  return Math.max(p.w, z < p.fT ? p.w + p.fW : 0, z > taper && z < back ? p.w + Math.min(p.bW, z - taper) : 0);
-}
-
-// dutina po vrstvách: v úseku z0..z1 (od líca) je dutina = obrys odsadený dovnútra o d
-function layers(p) {
-  const { back, lip, taper } = zones(p);
-  const n = Math.max(1, Math.ceil(p.bW / step())), s = p.bW / n;
-  const zs = [0, p.H, p.fT, back, lip];
-  for (let j = 0; j < n; j++) zs.push(taper + j * s);
-  const cuts = [...new Set(zs)].filter(z => z >= 0 && z <= p.H).sort((a, b) => a - b);
-  const out = [];
-  for (let i = 1; i < cuts.length; i++) {
-    const z0 = cuts[i - 1], z1 = cuts[i];
-    if (z1 - z0 < 1e-6) continue;
-    // ponytail: 45° nábeh ako schody výšky s (= vrstva tlače), odsadenie z konca úseku; presný skosený povrch by potreboval loft s rovnakou topológiou obrysov
-    const d = insetAt(p, z1 - 1e-9);
-    const last = out.at(-1);
-    if (last && Math.abs(last.d - d) < 1e-6) last.z1 = z1; else out.push({ z0, z1, d });
-  }
-  out[0].z0 = -1; out.at(-1).z1 = p.H + 1; // presah, aby dutina prerazila líce aj zadok bez koplanárnych stien
-  return out;
-}
-
-// náčrt rezu v mierke; polia sa presúvajú ku kótam, pravý stĺpec sa rozostúpi, aby sa neprekrývali
+// Náčrt rezu stenou. Obe hrany sú zväčšené v rovnakej mierke, rovný stred steny je prerušený, aby boli detaily čitateľné.
 function drawProfile(p) {
-  const { back, lip, taper } = zones(p);
-  const reach = p.hollow ? p.w + Math.max(p.fW, p.bW) : 6;
-  const s = Math.min(380 / p.H, 70 / reach);
-  const r1 = v => Math.round(v * 10) / 10;
-  const X = d => r1(70 + d * s), Y = z => r1(70 + z * s);
-  const xIn = X(reach) + 30, colX = xIn + 30; // koniec náčrtu dutiny, stĺpec polí vpravo
-  const L = (x1, y1, x2, y2, c = 'pom') => `<line class="${c}" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"/>`;
-  const T = (x, y, t, a = 'start') => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${a}">${t}</text>`;
-  const dim = (x1, y1, x2, y2) => { // krátka kóta má šípky zvonku
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    if (len < 0.5) return '';
-    if (len >= 14) return L(x1, y1, x2, y2, 'kota');
-    const ux = (x2 - x1) / len * 10, uy = (y2 - y1) / len * 10;
-    return L(x1 - ux, y1 - uy, x1, y1, 'kota1') + L(x2 + ux, y2 + uy, x2, y2, 'kota1') + L(x1, y1, x2, y2, 'tenka');
-  };
-  const put = (id, left, top) => Object.assign($('p-' + id).style, { left: r1(left) + 'px', top: r1(top) + 'px' });
-  KEYS.forEach(k => { $('p-' + k).hidden = !p.hollow && k !== 'H'; });
+  const { back, lip, taper } = zones(p), TOP = 44, BOX = 214, GAP = 26, x0 = 74, xEnd = 214; // px
+  const front = p.fT + p.pT + 2.5, rear = p.H - Math.min(taper, p.H) + 2; // mm, ktoré treba ukázať pri líci a pri zadnej strane
+  const broken = p.hollow ? front + rear < p.H * 0.8 : p.H > 30;
+  const zf = p.hollow ? front : 8, zr = p.hollow ? rear : 8;
+  const s = Math.min((broken ? BOX - GAP : BOX) / (broken ? zf + zr : p.H), 90 / (p.hollow ? p.w + Math.max(p.fW, p.bW) : 6));
+  const n1 = v => Math.round(v * 10) / 10;
+  const X = d => n1(x0 + d * s);
+  const Y = z => n1(!broken || z <= zf ? TOP + z * s : z >= p.H - zr ? TOP + GAP + (z - p.H + zf + zr) * s : TOP + zf * s + GAP * (z - zf) / (p.H - zf - zr));
+  const yMid = Y((broken ? zf + p.H - zr : p.H) / 2), rect = (c, x, y0, y1) => y1 - y0 > 0.2 ? `<rect class="${c}" x="${x}" y="${y0}" width="${n1(xEnd - x)}" height="${n1(y1 - y0)}"/>` : '';
 
-  let svg = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="#e8eaed" stroke-width="1.5"/></marker></defs>';
+  let svg = '';
   if (p.hollow) {
     const zs = [...new Set([0, p.fT, taper, lip, back, p.H])].filter(z => z >= 0 && z <= p.H).sort((a, b) => a - b), pts = [];
-    for (let i = 1; i < zs.length; i++) {
-      if (zs[i] - zs[i - 1] < 1e-9) continue;
-      pts.push([X(insetAt(p, zs[i - 1] + 1e-9)), Y(zs[i - 1])], [X(insetAt(p, zs[i] - 1e-9)), Y(zs[i])]);
-    }
+    for (let i = 1; i < zs.length; i++) if (zs[i] - zs[i - 1] > 1e-9) pts.push([X(insetAt(p, zs[i - 1] + 1e-9)), Y(zs[i - 1])], [X(insetAt(p, zs[i] - 1e-9)), Y(zs[i])]);
     pts.push([X(0), Y(p.H)], [X(0), Y(0)]);
-    svg += `<polygon class="wall" points="${pts.join(' ')}"/>`;
-    const px = X(p.w + p.pG); // plexi siaha po stenu mínus vôľa
-    svg += `<rect class="plexi" x="${px}" y="${Y(p.fT)}" width="${r1(xIn - px)}" height="${r1(p.pT * s)}"/>`;
-    svg += `<rect class="board" x="${X(p.w)}" y="${Y(back)}" width="${r1(xIn - X(p.w))}" height="${r1(p.kT * s)}"/>`;
-  } else {
-    svg += `<rect class="wall" x="${X(0)}" y="${Y(0)}" width="${r1(xIn - X(0))}" height="${r1(p.H * s)}"/>`;
+    svg += rect('plexi', X(p.w + p.pG), Y(p.fT), Y(p.fT + p.pT)) + rect('board', X(p.w), Y(back), n1(Y(back) + p.kT * s)) + `<polygon class="wall" points="${pts.join(' ')}"/>`;
+  } else svg += rect('wall', X(0), Y(0), Y(p.H));
+  if (broken) {
+    const w = p.hollow ? X(p.w) + 9 : xEnd + 4, a = x0 - 9, z = d => `M${a} ${yMid + d + 3}L${n1((a + w) / 2)} ${yMid + d - 3}L${w} ${yMid + d + 3}`;
+    svg += `<path class="cut" d="${z(0)}"/><path class="cutline" d="${z(-5)}"/><path class="cutline" d="${z(5)}"/>`;
   }
-  svg += T(X(0) - 4, Y(0) - 6, 'líce', 'end');
+  svg += `<text class="side" x="4" y="16">líce, predná strana</text><text class="side" x="4" y="${n1(Y(p.H) + 24)}">zadná strana</text>`;
 
-  // hĺbka vľavo
-  svg += L(46, Y(0), 68, Y(0)) + L(46, Y(p.H), 68, Y(p.H)) + dim(56, Y(0), 56, Y(p.H));
-  put('H', 0, Y(p.H / 2) - 12);
-  svg += T(0, Y(p.H / 2) - 16, 'Hĺbka');
-
+  // kóta: čiara medzi dvoma bodmi so zarážkami a hodnota; celá skupina patrí poľu k
+  const dim = (k, x1, y1, x2, y2, tx, ty, anchor = 'start', lead = '') => {
+    if (!(p[k] > 0)) return;
+    const v = x1 === x2, e = 4, t = (x, y) => v ? `M${x - e} ${y}H${x + e}` : `M${x} ${y - e}V${y + e}`;
+    svg += `<g class="dim" data-k="${k}"><path class="hit" d="M${x1} ${y1}L${x2} ${y2}"/><path d="M${x1} ${y1}L${x2} ${y2}${t(x1, y1)}${t(x2, y2)}${lead}"/><text x="${n1(tx)}" y="${n1(ty)}" text-anchor="${anchor}">${num(p[k])}</text></g>`;
+  };
+  dim('H', x0 - 18, Y(0), x0 - 18, Y(p.H), x0 - 26, yMid + 4, 'end');
   if (p.hollow) {
-    // šírka predného lipu nad lícom
-    svg += L(X(p.w), 48, X(p.w), Y(0) - 2) + L(X(p.w + p.fW), 48, X(p.w + p.fW), Y(0) - 2) + dim(X(p.w), 54, X(p.w + p.fW), 54);
-    put('fW', X(p.w + p.fW) + 8, 42);
-    svg += T(X(p.w + p.fW) + 8, 38, 'Šírka hrany');
-    // stena v strede rovnej časti
-    const wz = (p.fT + p.pT + Math.max(taper, p.fT + p.pT)) / 2;
-    svg += dim(X(0), Y(wz), X(p.w), Y(wz)) + L(X(p.w) + 2, Y(wz), X(p.w) + 22, Y(wz));
-    put('w', X(p.w) + 24, Y(wz) - 12);
-    svg += T(X(p.w) + 24, Y(wz) - 16, 'Stena');
-    // kóty pri lipoch
-    const xf = X(p.w + p.fW), xb = X(p.w + p.bW);
-    svg += L(xf + 2, Y(0), xf + 12, Y(0)) + L(xf + 2, Y(p.fT), xf + 12, Y(p.fT)) + dim(xf + 7, Y(0), xf + 7, Y(p.fT));
-    svg += L(xb, Y(lip) - 2, xb, Y(taper) - 12) + dim(X(p.w), Y(taper) - 8, xb, Y(taper) - 8);
-    svg += L(xb + 2, Y(lip), xb + 14, Y(lip)) + L(xb + 2, Y(back), xIn + 18, Y(back)) + dim(xb + 8, Y(lip), xb + 8, Y(back));
-    svg += L(X(p.w) + 2, Y(p.H), xIn + 18, Y(p.H)) + dim(xIn + 12, Y(back), xIn + 12, Y(p.H));
-    const yg = Y(p.fT + p.pT) + 6; // vôľa plexi tesne pod plexi
-    svg += L(X(p.w + p.pG), Y(p.fT + p.pT) + 1, X(p.w + p.pG), yg + 3) + dim(X(p.w), yg, X(p.w + p.pG), yg);
-    // pravý stĺpec: zoradiť podľa výšky kóty a rozostúpiť (štítok + pole = 42 px)
-    const col = [
-      { id: 'fT', label: 'Hrúbka hrany', ax: xf + 7, ay: Y(p.fT / 2) },
-      { id: 'pT', label: 'Plexi', ax: xIn, ay: Y(p.fT + p.pT / 2) },
-      { id: 'pG', label: 'Vôľa plexi', ax: X(p.w + p.pG) + 12, ay: yg },
-      { id: 'bW', label: 'Šírka hrany', ax: xb + 2, ay: Y(taper) - 8 },
-      { id: 'bT', label: 'Hrúbka hrany', ax: xb + 8, ay: Y((lip + back) / 2) },
-      { id: 'kT', label: 'Panel', ax: xIn, ay: Y(back + p.kT / 2) },
-    ].sort((a, b) => a.ay - b.ay);
-    let prev = -Infinity;
-    for (const c of col) prev = c.top = Math.max(c.ay - 12, prev + 42, 30);
-    let next = 446 + 42;
-    for (const c of col.toReversed()) next = c.top = Math.min(c.top, next - 42);
-    // „Od zadu“ pod náčrtom, priamo pod svojou kótou (vľavo od stĺpca, aby sa neprekrývali)
-    put('D', xIn - 30, Y(p.H) + 22);
-    svg += T(xIn - 36, Y(p.H) + 38, 'Od zadu', 'end') + L(xIn + 12, Y(p.H) + 2, xIn + 12, Y(p.H) + 22);
-    for (const c of col) {
-      put(c.id, colX, c.top);
-      svg += T(colX, c.top - 4, c.label) + L(c.ax, c.ay, colX - 3, c.top + 12);
-    }
+    const xf = X(p.w + p.fW), xb = X(p.w + p.bW), out = xEnd + 12, yg = n1(Y(p.fT + p.pT) + 7), yb = n1(Y(taper) - 9);
+    dim('fW', X(p.w), TOP - 9, xf, TOP - 9, (X(p.w) + xf) / 2, TOP - 16, 'middle');
+    dim('fT', xf + 12, Y(0), xf + 12, Y(p.fT), xf + 20, Y(0) - 1);
+    dim('pT', out, Y(p.fT), out, Y(p.fT + p.pT), out + 9, (Y(p.fT) + Y(p.fT + p.pT)) / 2 + 4);
+    dim('pG', X(p.w), yg, X(p.w + p.pG), yg, X(p.w + p.pG) + 26, yg + 9, 'start', `M${X(p.w + p.pG)} ${yg}L${n1(X(p.w + p.pG) + 22)} ${yg + 5}`);
+    dim('w', X(0), n1(yMid - 14), X(p.w), n1(yMid - 14), X(p.w) + 12, yMid - 10);
+    dim('bW', X(p.w), yb, xb, yb, xb + 9, yb + 4);
+    dim('bT', xb + 12, Y(lip), xb + 12, Y(back), xb + 21, (Y(lip) + Y(back)) / 2 + 4);
+    dim('kT', out, Y(back), out, n1(Y(back) + p.kT * s), out + 9, Y(back) + p.kT * s / 2 + 4);
+    dim('D', out + 38, Y(back), out + 38, Y(p.H), out + 46, (Y(back) + Y(p.H)) / 2 + 4);
   }
+  $('sketch').setAttribute('viewBox', `0 0 300 ${Math.ceil(Math.max(Y(p.H), p.hollow ? Y(back) + p.kT * s : 0) + 34)}`);
   $('sketch').innerHTML = svg;
-}
-
-const toGeo = man => {
-  const m = man.getMesh(), geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m.vertProperties), m.numProp));
-  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(m.triVerts), 1));
-  geo.computeBoundingBox();
-  return geo;
-};
-
-// jeden objekt (písmeno) → plný alebo dutý Manifold; plexi a panel len pre náhľad
-// toMM prevedie bod súboru na mm už vycentrované, v double presnosti (posun až vo float32 by zlepil blízke vrcholy)
-function letter({ shape: outer, holes }, p, toMM) {
-  const tmp = [], own = o => (tmp.push(o), o); // WASM objekty treba uvoľniť ručne
-  try {
-    // extrude v Manifolde ignoruje fill rule → vonkajší obrys musí ísť proti smeru hodín, diery v smere
-    const ring = (pts, isOuter) => {
-      const r = pts.map(toMM);
-      const area = r.reduce((a, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return a + x * y2 - x2 * y; }, 0);
-      return area > 0 === isOuter ? r : r.reverse();
-    };
-    const S = own(new CrossSection([ring(outer, true), ...holes.map(h => ring(h, false))], 'Positive'));
-    // vnútorný obrys odsadený o d. Round spoj: roh v záreze písmena (napr. stred N) je oblúk s polomerom d,
-    // takže stena má všade rovnakú hrúbku; rohy otvoru pri vonkajších rohoch písmena ostanú ostré.
-    const cseg = 2 * segs(), eps = 0.2 / +$('quality').value; // úseky na celý kruh; tolerancia zjednodušenia (kvalita 8 = 0,025 mm)
-    // simplify: Round spoje pridajú vrcholy na každom bode krivky → bez toho 2,5× viac trojuholníkov a zlepené hrany
-    const inset = d => own(own(S.offset(-d, 'Round', 2, cseg)).simplify(eps));
-    // doska: vnútorný obrys, hrúbka h, začína z0 od líca; líce je hore (z = H), aby sa text čítal správne
-    // null, ak sa ťah nezmestí (extrude prázdneho prierezu dá neplatné teleso, ktoré pokazí celý boolean)
-    const slab = (d, z0, h) => {
-      const cs = inset(d);
-      return cs.isEmpty() || !(h > 0) ? null : own(own(cs.extrude(h)).translate([0, 0, p.H - z0 - h]));
-    };
-    let solid = own(S.extrude(p.H));
-    const extra = [];
-    let full = false, plexiOutline = []; // full = ťah príliš úzky na dutinu
-    if (p.hollow) {
-      const cuts = layers(p).map(L => slab(L.d, L.z0, L.z1 - L.z0)).filter(Boolean);
-      full = !cuts.length;
-      if (cuts.length) solid = own(own(solid.subtract(own(Manifold.union(cuts)))).simplify(1e-3)); // zmaže hrany < 1 µm
-      // plexi siaha po stenu mínus vôľa (tento obrys ide aj do DXF na rezanie), panel tesne po stenu
-      const plexi = slab(p.w + p.pG, p.fT, p.pT), board = slab(p.w, zones(p).back, p.kT);
-      if (plexi) extra.push([toGeo(plexi), plexiMat, plexis]);
-      if (board) extra.push([toGeo(board), boardMat, boards]);
-      plexiOutline = inset(p.w + p.pG).toPolygons();
-    }
-    return { geo: toGeo(solid), extra, full, plexiOutline, vol: solid.volume() };
-  } finally {
-    tmp.forEach(o => o.delete());
-  }
+  mark(focused());
 }
 
 // ---------- filament a plán tlače ----------
@@ -749,30 +769,30 @@ function renderPlan() {
   if (!plan) return;
   const rows = [...$('list').rows];
   objects.forEach((o, i) => { if (rows[i]) rows[i].cells[3].textContent = Math.round(o.g); });
-  const total = objects.reduce((s, o) => s + o.g, 0);
-  const meters = objects.reduce((s, o) => s + o.vol, 0) / (Math.PI * 0.875 ** 2) / 1000; // struna 1,75 mm
+  $('weight').textContent = fmtG(objects.reduce((s, o) => s + o.g, 0));
+  $('meters').textContent = Math.round(objects.reduce((s, o) => s + o.vol, 0) / (Math.PI * 0.875 ** 2) / 1000) + ' m'; // struna 1,75 mm
 
-  const news = plan.spools.filter(s => !s.rest && s.items.length).length, rests = plan.spools.filter(s => s.rest && s.items.length).length;
-  let html = `<b>${fmtG(total)}</b> · ${meters.toFixed(0)} m · ${objects.length} ks`;
-  html += `<div>Rolky: ${news} nových${rests ? ` + ${rests} zo zvyškov` : ''}</div>`;
-  html += `<div class="bed">${layout ? 'Tlač v tomto poradí, rolka sa počas podložky nemení. Diel posunieš ťahaním, otočíš klávesom R (Shift+R späť) alebo Alt a ťahaním.' : 'Klikni „Rozložiť na podložky“ pre rozdelenie na podložky.'}</div>`;
+  let html = '<h2>Poradie tlače</h2>', n = 0;
   plan.spools.forEach((s, i) => {
-    if (!s.items.length) return;
-    html += `<div class="spool">Rolka ${i + 1}: ${s.rest ? `zvyšok ${fmtG(s.cap)}` : `nová ${fmtG(s.cap)}`} → zostane ${fmtG(s.left)}`;
-    if (layout) layout.beds.filter(b => b.spool === i).forEach((bed, j) => {
-      html += `<div class="bed">Podložka ${j + 1}: ${bed.items.map(o => o.n).join(', ')} · ${fmtG(bed.items.reduce((t, o) => t + o.g, 0))}</div>`;
-    });
-    html += '</div>';
+    const beds = layout ? layout.beds.map((bed, b) => ({ bed, b })).filter(({ bed }) => bed.spool === i && bed.items.length) : [];
+    if (!s.items.length || !beds.length) return;
+    html += `<div class="spool"><b><span>Rolka ${++n}</span><span>${s.rest ? 'zvyšok' : 'nová'} ${fmtG(s.cap)}</span></b>`;
+    for (const { bed, b } of beds) html += `<div class="bed"><span>Podložka ${b + 1}: ${bed.items.length > 1 ? 'diely' : 'diel'} ${bed.items.map(o => o.n).join(', ')}</span><span>${fmtG(bed.items.reduce((t, o) => t + o.g, 0))}</span></div>`;
+    html += `<div class="left">Na rolke zostane ${fmtG(s.left)}</div></div>`;
   });
-  if (plan.big.length) html += `<div class="bad">Nezmestí sa na podložku: ${plan.big.map(o => `${o.n} (${f2(o.w)}×${f2(o.h)} mm)`).join(', ')}</div>`;
-  if (plan.missing.length) html += `<div class="bad">Ťažšie ako celá rolka (${fmtG(plan.full)}): ${plan.missing.map(o => `${o.n} (${fmtG(o.g)})`).join(', ')}</div>`;
+  const bad = [];
+  if (plan.big.length) bad.push(`Nezmestí sa na podložku: ${plan.big.map(o => `${o.n} (${f2(o.w)} × ${f2(o.h)} mm)`).join(', ')}.`);
+  if (plan.missing.length) bad.push(`Ťažšie ako celá rolka (${fmtG(plan.full)}): ${plan.missing.map(o => `${o.n} (${fmtG(o.g)})`).join(', ')}.`);
   const parked = layout ? objects.filter(o => o.bed < 0) : [];
-  if (parked.length) html += `<div class="bad">Nezaradené diely, ležia pod podložkami: ${parked.map(o => o.n).join(', ')}</div>`;
-  if (layout?.problems?.length) html += `<div class="bad">${layout.problems.join('<br>')}</div>`;
+  if (parked.length) bad.push(`Nezaradené diely ležia pod podložkami: ${parked.map(o => o.n).join(', ')}.`);
+  if (layout?.problems?.length) bad.push(...layout.problems);
+  if (bad.length) html = `<div class="bad">${bad.join('<br>')}</div>` + html;
   $('fil').innerHTML = html;
 }
-$('mat').onchange = () => { $('dens').value = $('mat').value; renderPlan(); };
-for (const id of ['dens', 'corr', 'spoolFull', 'spools', 'bedX', 'bedY', 'gap']) $(id).oninput = () => { renderPlan(); if (layoutOn) checkLayout(); };
+// zmena podložky alebo roliek → rozloženie už neplatí, STL sa dá stiahnuť až po novom
+const planChanged = () => { if (layout) layout.stale = true; renderPlan(); updateUI(); };
+$('mat').onchange = () => { $('dens').value = $('mat').value; planChanged(); };
+for (const id of FIL.slice(1)) $(id).oninput = planChanged;
 
 // ---------- nesting: skutočný tvar, 4 otočenia ----------
 // obrys sa vykreslí do rastra (canvas) a rozšíri o medzeru; kolízie sú potom bitové AND
@@ -821,11 +841,15 @@ function findSpot(bed, mask, W, H) { // zľava dole nahor
   return null;
 }
 
+let nestJob = 0; // číslo posledného rozkladania; starší beh sa zahodí
 async function doNest() {
-  const plan = planSpools();
+  const plan = planSpools(), my = ++nestJob;
   if (!plan || !objects.length) return;
+  layout = null; // polohy dielov sa odteraz prepisujú
+  updateUI();
   busy(true, 'Rozkladám na podložky…', 0);
   await yieldUI();
+  if (my !== nestJob) return;
   let placedCount = 0;
   const totalCount = plan.spools.reduce((s, sp) => s + sp.items.length, 0) || 1;
   const { bx, by, gap } = bedSize();
@@ -858,6 +882,7 @@ async function doNest() {
       if (!done) { unplaced.push(o); o.bed = -1; o.pos = null; o.ang = 0; }
       busy(true, `Rozkladám diel ${++placedCount} z ${totalCount}…`, placedCount / totalCount);
       await yieldUI();
+      if (my !== nestJob) return;
     }
   }
   for (const o of [...plan.big, ...plan.missing]) { o.bed = -1; o.pos = null; o.ang = 0; } // na tieto nevyjde filament alebo sú väčšie ako podložka
@@ -877,36 +902,40 @@ async function doNest() {
   busy(false);
   showLayout(true);
   renderPlan();
-  updateSteps();
-  info(`Rozložené na ${beds.length} podložiek za ${layout.ms} ms · medzera ${gap} mm`);
-  log(`Rozložené na ${beds.length} podložiek, medzera ${gap} mm, ${layout.ms} ms`);
+  updateUI();
+  info(`Počet podložiek: ${beds.length} · medzera ${num(gap)} mm`);
+  log(`Rozložené, počet podložiek ${beds.length}, medzera ${num(gap)} mm, ${layout.ms} ms`);
   if (unplaced.length) log(`Nezaradené diely: ${unplaced.map(o => o.n).join(', ')}`, 'warn');
 }
 
 // ---------- pohľad na podložky a ručné úpravy ----------
 const bedsG = new THREE.Group();
 scene.add(bedsG);
-const bedOrigin = b => V(-((layout.beds.length * (layout.bx + 80) - 80) / 2) + b * (layout.bx + 80), -layout.by / 2);
+// podložky stoja v mriežke podľa tvaru okna, nech sú čo najväčšie; ľavý dolný roh podložky b
+const bedCols = () => Math.min(layout.beds.length, Math.max(1, Math.round(Math.sqrt(layout.beds.length * view.clientWidth * (layout.by + 120) / (view.clientHeight * (layout.bx + 60))))));
+const bedOrigin = b => {
+  const n = layout.cols, rows = Math.ceil(layout.beds.length / n), dx = layout.bx + 60, dy = layout.by + 120;
+  return V((b % n) * dx - (n * dx - 60) / 2, (rows / 2 - 1 - Math.floor(b / n)) * dy + 60);
+};
 
 function showLayout(on) {
   bedsG.clear();
 
-  plexis.visible = boards.visible = !on && $('showPlexi').checked;
-  $('viewLogo').hidden = !on;
-  $('nest').innerHTML = '<i>3</i>' + (on ? 'Rozložiť znova' : 'Rozložiť na podložky'); // badge s číslom kroku ostáva
+  plexis.visible = !on && $('showPlexi').checked;
+  boards.visible = !on && $('showBoard').checked;
   if (grid) grid.visible = !on;
   if (!on || !layout) {
     for (const o of objects) { o.mesh.position.set(o.home.x, o.home.y, 0); o.mesh.rotation.z = 0; }
-    plexis.visible = boards.visible = $('showPlexi').checked;
-    boards.visible = $('showBoard').checked;
     layoutOn = false;
-    return;
+    sel = null;
+    return fitCamera();
   }
   layoutOn = true;
+  layout.cols = bedCols();
   layout.beds.forEach((bed, b) => {
     const o0 = bedOrigin(b);
     const pts = [[0, 0], [layout.bx, 0], [layout.bx, layout.by], [0, layout.by], [0, 0]].map(([x, y]) => new THREE.Vector3(o0.x + x, o0.y + y, 0));
-    bedsG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5a6270 })));
+    bedsG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x526070 })));
     const el = Object.assign(document.createElement('div'), { className: 'lbl', textContent: `Podložka ${b + 1}` });
     const lbl = new CSS2DObject(el);
     lbl.position.set(o0.x + layout.bx / 2, o0.y + layout.by + 12, 0);
@@ -917,7 +946,7 @@ function showLayout(on) {
   const parked = objects.filter(o => o.bed < 0);
   if (parked.length) {
     const total = parked.reduce((s, o) => s + o.w + 40, -40);
-    let x = -total / 2, y = -layout.by / 2 - 120;
+    let x = -total / 2, y = (layout.beds.length ? bedOrigin(layout.beds.length - 1).y : 0) - 120;
     for (const o of parked) {
       o.mesh.rotation.z = 0;
       o.mesh.position.set(x + o.w / 2, y - o.h / 2, 0);
@@ -979,6 +1008,7 @@ function checkLayout() {
     }
   });
   layout.problems = [...new Set(problems)];
+  updateUI();
   const txt = layout.problems.join(' ');
   if (txt !== layout.lastProblems) { // do logu len pri zmene, nie po každom pohybe myšou
     layout.lastProblems = txt;
@@ -988,62 +1018,91 @@ function checkLayout() {
 }
 
 // ---------- stavba modelu ----------
-// upozornenia a uloženie parametrov hneď pri písaní; geometria až na „Znovu vygenerovať“
+// upozornenia, náčrt a uloženie parametrov hneď pri písaní; geometria sa dopočíta o chvíľu sama
 function checkParams() {
   $('scale').classList.toggle('off', +$('scale').value !== 1);
+  $('hollowOnly').hidden = !$('hollow').checked;
   const p = params(), pr = problems(p);
+  if (!pr.err && !(+$('scale').value > 0)) pr.err = 'Mierka musí byť väčšia ako 0.';
   $('warn').innerHTML = [pr.err, ...(pr.warn || [])].filter(Boolean).map(w => `<li>${w}</li>`).join('');
   if (!pr.err) drawProfile(p); // pri neplatnej hodnote (napr. prázdne pole) ostane posledný náčrt
-  try { localStorage.setItem('kazety-params-v2', JSON.stringify(p)); } catch {}
+  try { localStorage.setItem('kazety-params-v2', JSON.stringify(p)); localStorage.setItem('kazety-presnost', $('tol').value); } catch {}
   return { p, pr };
 }
 
-// dirty = hodnoty sa zmenili a model je starý → STL sa nedá stiahnuť, kým sa nevygeneruje znova
-let isDirty = false;
-const setDirty = dirty => { isDirty = dirty; updateSteps(); };
+// dirty = hodnoty sa zmenili a model je starý → STL sa nedá stiahnuť, kým sa nedopočíta
+let isDirty = false, tab = 'logo';
+const setDirty = dirty => { isDirty = dirty; updateUI(); };
 
-// v hlavičke svieti vždy krok, ktorý je na rade
-function updateSteps() {
-  const ready = !!src && !isDirty;
-  $('regen').disabled = !raw;
+function updateUI() {
+  const ready = !!src && !isDirty && objects.length > 0, beds = tab === 'beds', stale = beds && (!layout || layout.stale);
+  $('tabLogo').setAttribute('aria-selected', !beds);
+  $('tabBeds').setAttribute('aria-selected', beds);
+  $('tabBeds').disabled = !ready && !beds;
+  $('params').hidden = beds;
+  $('print').hidden = $('fil').hidden = !beds;
+  $('viewOpts').style.display = beds || !$('hollow').checked ? 'none' : 'contents'; // plné písmeno plexi ani panel nemá
+  $('viewBar').hidden = !objects.length;
+  $('openBtn').textContent = raw ? 'Otvoriť iný súbor' : 'Otvoriť súbor';
   $('nest').disabled = !ready;
-  $('save').disabled = !ready;
-  $('save').title = isDirty && src ? 'Parametre sa zmenili – najprv klikni Vygenerovať model' : '';
+  $('nest').classList.toggle('primary', stale);
+  const n = beds && layout ? layout.beds.filter(b => b.items.length).length : 0;
+  $('save').textContent = n > 1 ? `Stiahnuť STL (${n} podložky)`.replace(/\((\d+) podložky\)/, (_, k) => `(${k} ${k < 5 ? 'podložky' : 'podložiek'})`) : 'Stiahnuť STL';
+  $('save').disabled = !ready || stale || (beds && !n);
+  $('save').title = !ready || !stale ? '' : 'Nastavenia sa zmenili, najprv kliknite Rozložiť znova';
   $('plexiDxf').disabled = !ready || !plexiOutlines.some(pl => pl.length);
-  $('openBtn').classList.toggle('primary', !raw);
-  $('regen').classList.toggle('primary', !!raw && !ready);
-  $('nest').classList.toggle('primary', ready && !layout);
-  $('save').classList.toggle('primary', ready && !!layout);
 }
 
+async function setTab(t) {
+  tab = t;
+  updateUI();
+  if (t === 'logo') {
+    if (!isDirty && !layout) busy(false); // rozkladanie sa prerušilo
+    nestJob++;
+    if (layoutOn) showLayout(false);
+  }
+  else if (!layout || layout.stale) await doNest();
+  else showLayout(true);
+}
+
+let job = 0; // číslo posledného výpočtu; starší sa zahodí
 async function build(refit) {
   const { p, pr } = checkParams();
   if (!src) return;
   const k = src.k * +$('scale').value;
-  if (pr.err || !(k > 0)) { setDirty(true); return info(pr.err || 'Mierka musí byť kladná.', true); }
+  if (pr.err) { job++; busy(false); setDirty(true); return info(pr.err, true); }
 
-  const outlines = src.shapes.map(s => s.extractPoints(segs()));
-  const raw2mm = v => [v.x * k, (src.flip ? -v.y : v.y) * k]; // SVG má Y dole
-  const c = new THREE.Box2().setFromPoints(outlines.flatMap(o => o.shape.map(v => V(...raw2mm(v))))).getCenter(V());
+  const my = ++job, tol = tolerance(), t0 = performance.now(), { shapes, flip, note } = src;
+  const raw2mm = v => [v.x * k, (flip ? -v.y : v.y) * k]; // SVG má Y dole
+  const c = new THREE.Box2().setFromPoints(shapes.flatMap(o => o.shape.map(v => V(...raw2mm(v))))).getCenter(V());
   const toMM = v => { const [x, y] = raw2mm(v); return [x - c.x, y - c.y]; };
-  const items = [];
+  let items;
   try {
-    busy(true, 'Pripravujem…', 0);
-    await yieldUI();
-    for (const [i, o] of outlines.entries()) {
-      items.push({ ...letter(o, p, toMM), poly: o.shape.map(toMM) });
-      busy(true, `Generujem objekt ${i + 1} z ${outlines.length}…`, (i + 1) / outlines.length);
-      await yieldUI();
-    }
+    const text = n => `Počítam diel ${n} z ${shapes.length}…`;
+    busy(true, text(0), 0);
+    items = await letters(shapes.map(s => ({ outer: s.shape.map(toMM), holes: s.holes.map(h => h.map(toMM)), p, tol })), () => my === job, n => busy(true, text(n), n / shapes.length));
   } catch (e) {
+    if (my !== job) return;
     busy(false);
     setDirty(true);
     return info('Chyba geometrie: ' + (e.message || e), true);
   }
+  if (!items) return; // medzitým sa zmenili hodnoty a počíta sa znova
+  items = items.filter(Boolean);
   busy(false);
+  if (!items.length) throw Error('Vo výkrese nie je žiadny tvar s plochou.');
+  const ms = Math.round(performance.now() - t0), hadLayout = !!layout;
   clearModel();
+  const toGeo = ({ pos, idx }) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingBox();
+    return geo;
+  };
+  for (const it of items) it.geo = toGeo(it);
   const all = new THREE.Box3();
-  items.forEach(it => { it.box = it.geo.boundingBox; all.union(it.box); });
+  items.forEach(it => { it.box = it.geo.boundingBox.clone().translate(new THREE.Vector3(it.cx, it.cy, 0)); all.union(it.box); });
   const size = all.getSize(new THREE.Vector3());
 
   // poradie čítania: riadky zhora nadol, v riadku zľava doprava
@@ -1060,13 +1119,14 @@ async function build(refit) {
 
   // každý diel má geometriu vycentrovanú v XY okolo svojho stredu → otáčanie ide okolo neho
   $('list').innerHTML = items.map((it, i) => {
-    const cx = (it.box.min.x + it.box.max.x) / 2, cy = (it.box.min.y + it.box.max.y) / 2;
+    const { cx, cy } = it;
     const w = it.box.max.x - it.box.min.x, h = it.box.max.y - it.box.min.y;
-    it.geo.translate(-cx, -cy, 0);
     const mesh = new THREE.Mesh(it.geo, baseMat);
     mesh.userData.i = i;
     mesh.position.set(cx, cy, 0);
-    const pick = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(it.poly.map(([x, y]) => V(x - cx, y - cy)))), pickMat);
+    const pick = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(it.poly.map(([x, y]) => V(x, y)))), baseMat);
+    pick.visible = false; // Raycaster ju nájde aj neviditeľnú
+    pick.position.z = p.H;
     pick.userData.i = i;
     mesh.add(pick);
     const el = Object.assign(document.createElement('div'), { className: 'lbl', textContent: i + 1 });
@@ -1074,31 +1134,42 @@ async function build(refit) {
     lbl.position.set(0, 0, p.H);
     mesh.add(lbl);
     model.add(mesh);
-    for (const [geo, mat, group] of it.extra) group.add(new THREE.Mesh(geo, mat));
+    for (const [g, mat, group] of [[it.plexi, plexiMat, plexis], [it.board, boardMat, boards]]) {
+      if (!g) continue;
+      const e = new THREE.Mesh(toGeo(g), mat);
+      e.position.set(cx, cy, 0);
+      group.add(e);
+    }
+    picks.push(pick);
     meshes.push(mesh);
     labels.push(el);
-    objects.push({ n: i + 1, vol: it.vol, w, h, mesh, home: V(cx, cy), poly: it.poly.map(([x, y]) => [x - cx, y - cy]), pos: null, ang: 0, bed: -1 });
+    objects.push({ n: i + 1, vol: it.vol, w, h, mesh, home: V(cx, cy), poly: it.poly, pos: null, ang: 0, bed: -1 });
     return `<tr data-i="${i}"><td>${i + 1}</td><td>${f2(w)}</td><td>${f2(h)}</td><td class="g"></td></tr>`;
   }).join('');
 
-  const g = Math.ceil(Math.max(size.x, size.y) / 10 + 2) * 10;
-  grid = new THREE.GridHelper(g, g / 10, 0x3a3f48, 0x262a31); // mriežka 10 mm
+  const cell = Math.max(size.x, size.y) > 1500 ? 100 : 10, g = Math.ceil(Math.max(size.x, size.y) / cell + 2) * cell;
+  grid = new THREE.GridHelper(g, g / cell, 0xb3bfcb, 0xced6de); // mriežka 10 mm, pri veľkých logách 100 mm
   grid.rotateX(Math.PI / 2);
   scene.add(grid);
 
-  $('total').textContent = `${f2(size.x)} × ${f2(size.y)} × ${f2(size.z)}`;
+  $('total').textContent = `${num(size.x)} × ${num(size.y)} × ${num(size.z)} mm`;
+  $('sumTitle').textContent = `${fileName}, počet dielov ${items.length}`;
   const tris = meshes.reduce((s, m) => s + m.geometry.index.count / 3, 0);
   const full = items.map((it, i) => it.full ? i + 1 : 0).filter(Boolean);
-  const fullNote = full.length ? ` · bez dutiny (úzky ťah): ${full.join(', ')}` : '';
   const scaleNote = +$('scale').value !== 1 ? ` · POZOR mierka ×${$('scale').value}` : '';
-  info(`${fileName} · objekty: ${items.length} · ${tris.toLocaleString('sk')} trojuholníkov${scaleNote}${fullNote}${src.note}`);
-  log(`${fileName}: ${items.length} objektov, ${f2(size.x)} × ${f2(size.y)} × ${f2(size.z)} mm, ${tris.toLocaleString('sk')} trojuholníkov`);
+  info(`${tris.toLocaleString('sk')} trojuholníkov · odchýlka do ${String(tol).replace('.', ',')} mm · ${num(ms / 1000)} s${scaleNote}${note}`);
+  log(`${fileName}: ${items.length} dielov, ${f2(size.x)} × ${f2(size.y)} × ${f2(size.z)} mm, ${tris.toLocaleString('sk')} trojuholníkov, ${ms} ms`);
+  if (full.length) $('warn').insertAdjacentHTML('beforeend', `<li>Bez dutiny, ťah je užší ako dve steny. Diely: ${full.join(', ')}</li>`);
   if (full.length) log(`Bez dutiny, ťah je užší ako dve steny: ${full.join(', ')}`, 'warn');
-  if (src.note) log('Zo súboru:' + src.note.replace(' ·', ''), 'warn');
+  const bad = items.map((it, i) => it.ok ? 0 : i + 1).filter(Boolean);
+  if (bad.length) log(`Sieť nie je uzavretá, skontrolujte diel v sliceri: ${bad.join(', ')}`, 'err');
+  if (note) log('Zo súboru:' + note.replace(' ·', ''), 'warn');
   if (+$('scale').value !== 1) log(`Mierka je nastavená na ×${$('scale').value}`, 'warn');
   renderPlan();
   $('empty').hidden = true;
   setDirty(false);
+  if (tab === 'beds') return doNest();
+  if (hadLayout) log('Parametre sa zmenili, podložky sa rozložia znova.');
   if (refit) fitCamera();
 }
 
@@ -1108,13 +1179,18 @@ function fitCamera() {
   if (box.isEmpty()) return;
   const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   camera.aspect = view.clientWidth / view.clientHeight; // pomer strán musí sedieť, inak výrez nesadne
-  const tan = Math.tan(camera.fov * Math.PI / 360);
-  const d = Math.max(size.y / (2 * tan), size.x / (2 * tan * camera.aspect)) * 1.15;
-  // pri rozložení pohľad zhora (ľahšie sa posúva), inak spredu zhora
-  camera.position.set(c.x, layoutOn ? c.y - d * 0.001 : c.y - d * 0.7, layoutOn ? d : d * 0.8);
-  camera.near = d / 1000;
-  camera.far = d * 100;
-  camera.updateProjectionMatrix();
+  // pri rozložení pohľad zhora (ľahšie sa posúva), inak spredu zhora; vzdialenosť sa doladí, kým všetky rohy nie sú v okne
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+  let d = Math.max(size.x, size.y, size.z) * 1.5;
+  for (let i = 0; i < 8; i++) {
+    camera.position.set(c.x, layoutOn ? c.y - d * 0.001 : c.y - d * 0.5, layoutOn ? d : d * 0.87);
+    camera.near = d / 1000;
+    camera.far = d * 100;
+    camera.lookAt(c.x, c.y, 0);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    d *= Math.max(...corners.map(v => { const q = v.clone().project(camera); return q.z > 1 ? 2 : Math.max(Math.abs(q.x) / 0.94, Math.abs(q.y) / 0.84); }));
+  }
   controls.target.set(c.x, c.y, 0);
 }
 
@@ -1125,13 +1201,12 @@ function clearModel() {
     g.clear();
   }
   if (grid) { scene.remove(grid); grid.dispose(); grid = null; }
-  meshes = []; labels = []; hot = -1; plexiOutlines = []; objects = [];
+  meshes = []; picks = []; labels = []; hot = -1; plexiOutlines = []; objects = [];
   layout = null; layoutOn = false; sel = null; bedsG.clear();
-  $('viewLogo').hidden = true;
-  $('nest').innerHTML = '<i>3</i>Rozložiť na podložky';
   $('fil').innerHTML = '';
   $('list').innerHTML = '';
-  $('total').textContent = '—';
+  $('total').textContent = $('weight').textContent = $('meters').textContent = '—';
+  $('sumTitle').textContent = 'Logo';
 }
 
 // zvýraznenie objektu: prejdenie myšou nad modelom alebo nad riadkom tabuľky (a vybraný diel ostáva zvýraznený)
@@ -1150,14 +1225,8 @@ renderer.domElement.addEventListener('pointermove', e => {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  highlight(ray.intersectObjects(meshes)[0]?.object.userData.i ?? -1);
+  highlight(ray.intersectObjects(picks)[0]?.object.userData.i ?? -1);
 });
-// STL sa exportuje z modelu; pomocné plochy na klikanie doň nepatria
-const withoutPicks = fn => {
-  const picks = meshes.flatMap(m => m.children.filter(c => c.material === pickMat));
-  picks.forEach(pm => { pm.userData.parent = pm.parent; pm.parent.remove(pm); });
-  try { return fn(); } finally { picks.forEach(pm => pm.userData.parent.add(pm)); }
-};
 renderer.domElement.addEventListener('pointerleave', () => highlight(-1));
 $('list').onmouseover = e => highlight(+(e.target.closest('tr')?.dataset.i ?? -1));
 $('list').onmouseleave = () => highlight(-1);
@@ -1166,22 +1235,27 @@ let raw = null; // pôvodný text súboru, pri zmene kvality sa parsuje znova
 async function parse() {
   const ext = raw.name.match(/\.([^.]+)$/)?.[1].toLowerCase();
   src = null;
-  src = ext === 'svg' ? svgSource(raw.text) : ext === 'pdf' ? await pdfSource(raw.bytes, segs()) : dxfSource(raw.text, segs());
+  const tol = tolerance() / 2 / (+$('scale').value || 1); // polovicu odchýlky smie minúť krivka, zvyšok odsadenie steny
+  src = ext === 'svg' ? svgSource(raw.text, tol) : ext === 'pdf' ? await pdfSource(raw.bytes, tol) : dxfSource(raw.text, tol);
   if (!src.shapes.length) { src = null; throw Error('Nenašli sa žiadne uzavreté tvary. Text preveď na krivky (Create Outlines).'); }
 }
 
-// nový súbor sa vygeneruje hneď; zmeny hodnôt až tlačidlom
 async function generate(refit) {
+  clearTimeout(timer);
   if (!raw) return;
+  const file = raw;
+  nestJob++;
   try {
-    busy(true, 'Čítam súbor…', 0);
-    await yieldUI();
     await parse();
+    if (file !== raw) return; // medzitým otvorili iný súbor
     await build(refit);
   } catch (e) {
+    if (file !== raw) return; // chyba starého súboru nesmie zhodiť nový
+    job++;
     busy(false);
     clearModel();
     $('empty').hidden = false;
+    tab = 'logo';
     setDirty(false);
     info('Chyba: ' + e.message, true);
   }
@@ -1192,21 +1266,42 @@ async function load(file) {
   raw = /\.pdf$/i.test(file.name)
     ? { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }
     : { name: file.name, text: await file.text() };
+  tab = 'logo';
+  setDirty(true);
+  busy(true, 'Čítam súbor…', 0);
+  await yieldUI();
   await generate(true);
 }
 
-const changed = () => { checkParams(); setDirty(true); };
-$('file').onchange = e => e.target.files[0] && load(e.target.files[0]);
-$('scale').oninput = changed;
+// po zmene hodnoty sa model dopočíta sám, keď obsluha dopíše
+let timer = 0;
+const changed = () => {
+  const { pr } = checkParams();
+  setDirty(true);
+  clearTimeout(timer);
+  if (pr.err) { job++; busy(false); if (raw) info(pr.err, true); return; }
+  timer = setTimeout(() => generate(false), 500);
+};
+const openFile = f => f && load(f);
+$('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; }; // ten istý súbor sa dá po úprave otvoriť znova
+$('demo').onclick = async () => openFile(new File([(await import('ukazka')).default], 'ukazka.svg'));
 $('params').addEventListener('input', changed);
-$('quality').oninput = () => { $('qv').value = $('quality').value; changed(); };
-$('regen').onclick = () => generate(false);
 $('params').addEventListener('keydown', e => { if (e.key === 'Enter') generate(false); });
+// pole a kóta v náčrte sa zvýrazňujú spolu, klik na kótu skočí do poľa
+const mark = k => document.querySelectorAll('#sketch .dim').forEach(g => g.classList.toggle('on', g.dataset.k === k));
+const rowKey = e => e.target.closest('[data-k]')?.dataset.k;
+const focused = () => document.activeElement?.closest?.('#params [data-k]')?.dataset.k;
+$('params').addEventListener('mouseover', e => mark(rowKey(e) || focused()));
+$('params').addEventListener('mouseleave', () => mark(focused()));
+$('params').addEventListener('focusin', e => mark(rowKey(e)));
+$('sketch').onclick = e => { const k = rowKey(e); if (k) { $('p-' + k).focus(); $('p-' + k).select(); } };
+$('tabLogo').onclick = () => setTab('logo');
+$('tabBeds').onclick = () => setTab('beds');
+$('fit').onclick = () => fitCamera();
 $('wire').onchange = e => { baseMat.wireframe = hotMat.wireframe = e.target.checked; };
 $('showPlexi').onchange = e => { plexis.visible = e.target.checked && !layoutOn; };
 $('showBoard').onchange = e => { boards.visible = e.target.checked && !layoutOn; };
 $('nest').onclick = doNest;
-$('viewLogo').onclick = () => showLayout(false);
 
 // ručné úpravy rozloženia: diel sa posúva ťahaním priamo zaň, otáča klávesom R alebo Alt + ťahanie
 const bedPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -1222,7 +1317,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(meshes)[0]?.object;
+  const hit = ray.intersectObjects(picks)[0]?.object;
   if (!hit) { sel = null; highlight(-1); return; }
   const mesh = meshes[hit.userData.i];
   const o = objects[hit.userData.i];
@@ -1259,40 +1354,45 @@ addEventListener('dragleave', e => e.relatedTarget || document.body.classList.re
 addEventListener('drop', e => {
   e.preventDefault();
   document.body.classList.remove('drag');
-  e.dataTransfer.files[0] && load(e.dataTransfer.files[0]);
+  openFile(e.dataTransfer.files[0]);
 });
-// STL jednej podložky: diely na svojich miestach, lícom na podložku, súradnice 0..podložka
-const stlOfBed = (b, p) => withoutPicks(() => {
-  const bed = layout.beds[b], tmp = new THREE.Group();
-  tmp.rotation.x = Math.PI;
-  tmp.position.set(0, layout.by, p.H);
-  scene.add(tmp);
-  for (const o of bed.items) { o.mesh.position.set(o.pos.x, o.pos.y, 0); tmp.add(o.mesh); }
-  tmp.updateMatrixWorld(true);
-  const data = new STLExporter().parse(tmp, { binary: true });
-  for (const o of bed.items) { model.add(o.mesh); placeMesh(o); }
-  scene.remove(tmp);
-  return data;
-});
-
-// STL celého loga: otočenie o 180° okolo X (nie zrkadlenie) → 45° nábeh sa tlačí bez podpier
-const stlOfModel = p => withoutPicks(() => {
-  model.rotation.x = Math.PI;
-  model.position.z = p.H;
-  model.updateMatrixWorld(true);
-  const data = new STLExporter().parse(model, { binary: true });
-  model.rotation.x = 0;
-  model.position.z = 0;
-  model.updateMatrixWorld(true);
-  return data;
-});
+// binárne STL: diely otočené lícom na podložku (180° okolo X, nie zrkadlenie) → 45° nábeh sa tlačí bez podpier
+// parts: [{ geo, x, y, ang }], oy = posun v Y po otočení. Súradnice sa rátajú v double, zaokrúhlia sa až pri zápise.
+function writeStl(parts, H, oy) {
+  const count = parts.reduce((s, { geo }) => s + geo.index.count / 3, 0);
+  const buf = new ArrayBuffer(84 + 50 * count), dv = new DataView(buf), t = new Float64Array(9);
+  dv.setUint32(80, count, true);
+  let o = 84;
+  for (const { geo, x, y, ang } of parts) {
+    const pos = geo.attributes.position.array, idx = geo.index.array, c = Math.cos(ang), s = Math.sin(ang);
+    for (let i = 0; i < idx.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const v = idx[i + k] * 3, px = pos[v], py = pos[v + 1];
+        t[k * 3] = x + px * c - py * s;
+        t[k * 3 + 1] = oy - (y + px * s + py * c);
+        t[k * 3 + 2] = H - pos[v + 2];
+      }
+      const ax = t[3] - t[0], ay = t[4] - t[1], az = t[5] - t[2], bx = t[6] - t[0], by = t[7] - t[1], bz = t[8] - t[2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1;
+      dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true);
+      for (let k = 0; k < 9; k++) dv.setFloat32(o + 12 + k * 4, t[k], true);
+      o += 50;
+    }
+  }
+  return buf;
+}
+// jedna podložka (súradnice 0..podložka) alebo celé logo
+const stlOfBed = (b, p) => writeStl(layout.beds[b].items.map(o => ({ geo: o.mesh.geometry, x: o.pos.x, y: o.pos.y, ang: o.ang })), p.H, layout.by);
+const stlOfModel = p => writeStl(objects.map(o => ({ geo: o.mesh.geometry, x: o.home.x, y: o.home.y, ang: 0 })), p.H, 0);
 
 const stlName = (p, b) => b >= 0 ? `${fileName}_podlozka${b + 1}.stl` : `${fileName}_${p.hollow ? 'kazeta' : 'plne'}_${p.H}mm.stl`;
 
 $('save').onclick = () => {
   const p = params();
-  if (layoutOn && layout) layout.beds.forEach((_, b) => download(stlOfBed(b, p), stlName(p, b), 'model/stl'));
-  else download(stlOfModel(p), stlName(p, -1), 'model/stl');
+  if (tab !== 'beds') return download(stlOfModel(p), stlName(p, -1), 'model/stl');
+  layout.beds.forEach((bed, b) => { if (bed.items.length) download(stlOfBed(b, p), stlName(p, b), 'model/stl'); });
+  const out = objects.filter(o => o.bed < 0);
+  if (out.length) info(`V STL chýbajú diely mimo podložiek: ${out.map(o => o.n).join(', ')}`, true);
 };
 
 const download = (data, name, type) => {
@@ -1319,8 +1419,9 @@ $('plexiDxf').onclick = () => {
   download(dxf, `${fileName}_plexi_${params().pT}mm.dxf`, 'application/dxf');
 };
 
-checkParams(); // zobrazí upozornenia pre uložené parametre
-info('Otvor alebo pretiahni DXF, SVG alebo PDF z Illustratora.');
+checkParams(); // náčrt a upozornenia pre uložené parametre
+updateUI();
+document.body.dataset.ready = 1;
 </script>
 </body>
 </html>

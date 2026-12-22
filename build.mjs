@@ -1,12 +1,12 @@
-// Zloží src.html + vendor/ do jedného offline súboru index.html (funguje aj dvojklikom z disku).
+// Zloží src.html + geometria.js + ukazka.js + vendor/ do jedného offline súboru index.html (funguje aj dvojklikom z disku).
 // Spustenie: node build.mjs
 import fs from 'fs';
 
 const dir = new URL('.', import.meta.url);
 const read = f => fs.readFileSync(new URL(f, dir));
 let n = 0;
-const html = read('src.html').toString().replace(/"\.\/vendor\/([^"]+)"/g, (_, file) => {
-  const buf = read('vendor/' + file);
+const html = read('src.html').toString().replace(/"\.\/([\w.\/-]+\.js)"/g, (_, file) => {
+  const buf = read(file);
   const b64 = 'data:text/javascript;base64,' + buf.toString('base64');
   const pct = 'data:text/javascript,' + encodeURIComponent(buf.toString()); // kratšie pre base64 wasm
   n++;
