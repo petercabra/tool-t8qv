@@ -45,12 +45,12 @@ Lišta nad modelom (**Plexi**, **Panel**, **Sieť**, **Celý pohľad**) mení le
 
 ## 3. Karta Písmeno (ľavý panel)
 
-Hore je rez stenou: líce je hore, zadná strana dole. Rovný stred steny je v náčrte prerušený, aby boli hrany čitateľné.
+Hore je rez stenou v skutočnej mierke: líce je hore, zadná strana dole.
 Pole a jeho kóta sa zvýrazňujú spolu, klik na kótu skočí do poľa. Predvolené hodnoty v zátvorke.
 
 | Pole | Význam |
 |---|---|
-| Hĺbka (60) | celková hĺbka písmena |
+| Hĺbka (60) | celková hĺbka písmena, teda výška steny pri tlači. Najviac 80 mm, viac tlačiareň nevytlačí |
 | Duté (zapnuté) | vypnutím vznikne plný model bez dutiny |
 | Hrúbka steny (1,6) | pri 0,4 mm tryske 4 obvodové čiary |
 | Predná hrana: šírka (4) | ako ďaleko trčí hrana dovnútra, na ňu dosadá plexi |
